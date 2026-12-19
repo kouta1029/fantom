@@ -15,10 +15,10 @@ src/
   Root.tsx                    ← Composition: Ep01XSeed4000Intro
   Documentary.tsx             ← 全体（色調補正／HUD分離／BGMダッキング）
   components/
-    VideoClipScene.tsx        ← 01a(360f)→15fフェード→01b(375f)、山頂側クロップ
+    VideoClipScene.tsx        ← 01a(360f)→15fフェード→01b(375f)、ヘリ側は浅いズーム1.04→1.09
     BeforeAfterWipe.tsx       ← 進捗0.25〜0.55で白線ワイプ
-    KenBurnsScene.tsx         ← 比較／オフィス／夕景（最小スケール1.08で黒抜け防止）
-    UniversalHUD.tsx          ← 左上 left:112px top:64px（EBU R95タイトルセーフ）、英語＋数値2段
+    KenBurnsScene.tsx         ← 比較／オフィス／夕景（1.02→1.05の緩やかなズーム、パン±14px内）
+    UniversalHUD.tsx          ← 左上 left:112px top:64px（EBU R95）、暗色プレート＋英語/数値2段
     FilmGradeOverlay.tsx      ← ビネット＋フレームseedの微細グレイン
     PlaceholderAsset.tsx      ← 欠損時の安全ガード表示
   types/timeline.ts
@@ -45,13 +45,19 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
 - 画像 → 1920x1080 PNG（cover scale＋crop）
 - 動画 → 1920x1080・30fps・無音MP4、尺はタイムライン配分どおり厳密に
   合わせる（01a=12.0s / 01b=12.5s）。長い素材はトリム、短い素材は
-  最終フレームを複製してパッド（tpad）。現行クリップは1280x720・24fps・
-  11.029sのため、720pからのアップスケール＋約1〜1.5sの静止パッドになる
+  1.25倍以内なら時間ストレッチ（スロー再生）で伸ばし、フリーズした
+  末尾を見せない（それ以上短い場合のみ最終フレーム複製 tpad）。
+  現行クリップは1280x720・24fps・11.029sのため、720pアップスケール＋
+  01a x1.088 / 01b x1.133 のストレッチになる
 - 海風SE `bay_wind_sub.wav` は `scene_01a_tiltup` の音声から抽出し、
   12.0sちょうどにトリム／無音パッドして −22 LUFS に正規化
 - 音声 → loudnorm 2パス正規化・48kHz：ナレーション ja/en −14 LUFS
   （90.0sちょうどにトリム／無音パッド）、BGM −16 LUFS（Remotion側で
   ループするため尺は変更しない）、SFX −22 LUFS
+- 実ナレーションからは silencedetect（noise=-35dB, d=0.35）で発話区間
+  `segments: [{startSec, endSec}]` を生成し `timeline.json` の
+  `audio.narrationJa/En.segments` へ書き出す。プレースホルダーの間は
+  `segments: []` でダッキング無効（BGMは一定音量）
 - `ffprobe` 実測秒数と素材状態（real / placeholder）を
   `src/data/timeline.json` に反映し、`episodes/ep01_xseed4000/ASSET_REPORT.md`
   に欠損一覧を書く
@@ -103,10 +109,30 @@ npx remotion render src/index.ts Ep01XSeed4000Intro out/ep01_intro_90s.mp4
 英語ナレーション版は `--props='{"language":"en"}'` を付ける。
 静止画確認: `npx remotion still src/index.ts Ep01XSeed4000Intro out/frame-150.png --frame=150`
 
+## HUD文言と根拠
+
+| シーン | line1 | line2 | 根拠 |
+|---|---|---|---|
+| 01 | HEIGHT | 4,000 m | 計画高さ4,000m |
+| 02 | SEA BASE | 6 km | 海上基部の直径約6km |
+| 03 | VS MT. FUJI | +224 m | 富士山3,776mとの差（4,000−3,776=224m） |
+| 04 | 800 FLOORS | CONCEPT c.1989–1995 | 800階。提案年は1989（日本語資料）／1995（英語資料）の揺れがあるためレンジ表記 |
+| 05 | 500K–1M | POP. | 想定人口50万〜100万（旧「6,000,000 RESIDENTS」は過大のため廃止） |
+
+HUDプレートは `rgba(8,12,18,plateOpacity)`＋backdrop blur(8px)。
+明るい空のシーン01〜03は plateOpacity 0.78、暗部シーン04/05は0.55
+（既定0.75）。2行目には文字影 `0 1px 10px rgba(0,0,0,0.85)`。
+
 ## 既定値・注意
 
-- HUD文言・ナレーション区間（ダッキング用）・山頂クロップ量は
-  `src/data/timeline.json` の初期値。実素材・実ナレーションに合わせて調整する
-- BGMダッキング: 通常0.85 → ナレーション中0.32、ランプ18f
+- 調整値はすべて `src/data/timeline.json`：HUD文言・plateOpacity、
+  ヘリクロップ（scale 1.04→1.09、transformOrigin center bottom、
+  右寄りパン。基部と富士山を画内に残し、全体比較はシーン03が担う）、
+  Ken Burns（1.02→1.05、パン±14px内。ワイプのシーン02はscale 1.00固定）、
+  filmGrade（contrast 1.05 / saturate 0.86 / vignetteStrength 0.30 /
+  grainOpacity 0.04）
+- BGMダッキング: `audio.ducking`（baseVolume 0.85、発話中はその
+  duckedRatio 0.38倍≒0.32、約8.5dB減、ランプ rampSec 0.18s）。
+  選択言語の segments を走査する。segments が空ならダッキング無効
 - 全体色調補正はシーンレイヤーのみに適用し、HUDはグレード外（分離）
 - Remotion のライセンス条件（チーム規模等）は公式ドキュメントを確認すること

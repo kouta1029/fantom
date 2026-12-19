@@ -14,10 +14,33 @@ export interface AudioTrack {
   durationSeconds: number | null;
 }
 
-export interface BgmTrack extends AudioTrack {
-  duckedVolume: number;
-  fullVolume: number;
-  duckRampFrames: number;
+export interface BgmTrack extends AudioTrack {}
+
+/** Speech interval in seconds, from silencedetect in prep_assets.py. */
+export interface SpeechSegment {
+  startSec: number;
+  endSec: number;
+}
+
+export interface NarrationTrack extends AudioTrack {
+  /** Empty while narration is a placeholder -> ducking disabled. */
+  segments: SpeechSegment[];
+}
+
+export interface Ducking {
+  baseVolume: number;
+  /** Volume multiplier while narration speaks (0.38 ~= -8.5 dB). */
+  duckedRatio: number;
+  rampSec: number;
+}
+
+export interface FilmGrade {
+  contrast: number;
+  saturate: number;
+  brightness: number;
+  sepia: number;
+  vignetteStrength: number;
+  grainOpacity: number;
 }
 
 export interface SfxTrack extends AudioTrack {
@@ -28,13 +51,26 @@ export interface SfxTrack extends AudioTrack {
 export interface HudText {
   line1: string;
   line2: string;
+  /** HUD plate background opacity (0-1). Bright-sky scenes use ~0.78,
+   * dark scenes ~0.55. Defaults to 0.75 in UniversalHUD. */
+  plateOpacity?: number;
 }
 
 export interface CropParams {
-  scale: number;
+  /** Static scale (legacy). Ignored when scaleFrom/scaleTo are set. */
+  scale?: number;
+  /** Animated shallow zoom over the clip duration. */
+  scaleFrom?: number;
+  scaleTo?: number;
+  transformOrigin?: string;
   objectPosition: string;
   translateXPercent: number;
   translateYPercent: number;
+  /** Pan endpoints (percent); fall back to translateX/YPercent. */
+  translateXFromPercent?: number;
+  translateXToPercent?: number;
+  translateYFromPercent?: number;
+  translateYToPercent?: number;
   note?: string;
 }
 
@@ -84,12 +120,6 @@ export type SceneData =
   | BeforeAfterSceneData
   | KenBurnsSceneData;
 
-export interface NarrationSegment {
-  id: string;
-  startFrame: number;
-  endFrame: number;
-}
-
 export interface Timeline {
   episode: string;
   title: string;
@@ -103,12 +133,13 @@ export interface Timeline {
   grossSeconds: number;
   netSeconds: number;
   scenes: SceneData[];
-  narrationSegments: NarrationSegment[];
+  filmGrade: FilmGrade;
   audio: {
-    narrationJa: AudioTrack;
-    narrationEn: AudioTrack;
+    narrationJa: NarrationTrack;
+    narrationEn: NarrationTrack;
     bgm: BgmTrack;
     bayWind: SfxTrack;
+    ducking: Ducking;
   };
   assets: Record<string, AssetRef>;
 }

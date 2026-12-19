@@ -37,7 +37,7 @@ const SceneLayer: React.FC<{scene: SceneData}> = ({scene}) => {
  * Layer order: colour-graded scenes -> film grade overlay -> HUD (ungraded).
  */
 export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
-  const {scenes, transitionFrames, narrationSegments, audio} = timeline;
+  const {scenes, transitionFrames, filmGrade, audio} = timeline;
   const starts = sceneStartFrames(scenes, transitionFrames);
   const total = netFrames(scenes, transitionFrames);
   const narration = language === "en" ? audio.narrationEn : audio.narrationJa;
@@ -46,7 +46,11 @@ export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
     <AbsoluteFill style={{backgroundColor: "#000"}}>
       {/* Scene layer: overall colour grade applies here only. */}
       <AbsoluteFill
-        style={{filter: "contrast(1.06) saturate(0.92) brightness(0.98) sepia(0.08)"}}
+        style={{
+          filter:
+            `contrast(${filmGrade.contrast}) saturate(${filmGrade.saturate}) ` +
+            `brightness(${filmGrade.brightness}) sepia(${filmGrade.sepia})`,
+        }}
       >
         <TransitionSeries>
           {scenes.map((scene, i) => (
@@ -65,7 +69,10 @@ export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
         </TransitionSeries>
       </AbsoluteFill>
 
-      <FilmGradeOverlay />
+      <FilmGradeOverlay
+        vignetteStrength={filmGrade.vignetteStrength}
+        grainOpacity={filmGrade.grainOpacity}
+      />
 
       {/* HUD layer: separated from the grade, one Sequence per scene. */}
       {scenes.map((scene, i) => {
@@ -94,10 +101,11 @@ export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
           volume={(frame) =>
             duckedBgmVolume(
               frame,
-              narrationSegments,
-              audio.bgm.fullVolume,
-              audio.bgm.duckedVolume,
-              audio.bgm.duckRampFrames,
+              timeline.fps,
+              narration.segments,
+              audio.ducking.baseVolume,
+              audio.ducking.duckedRatio,
+              audio.ducking.rampSec,
             )
           }
         />

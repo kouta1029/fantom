@@ -6,7 +6,10 @@ import {AbsoluteFill, useCurrentFrame} from "remotion";
  * derived from the current frame, so it is deterministic per frame and
  * renders identically in Studio and in the final render (no CSS animation).
  */
-export const FilmGradeOverlay: React.FC = () => {
+export const FilmGradeOverlay: React.FC<{
+  vignetteStrength?: number;
+  grainOpacity?: number;
+}> = ({vignetteStrength = 0.3, grainOpacity = 0.04}) => {
   const frame = useCurrentFrame();
   const seed = (frame * 37) % 997;
   const grainSvg =
@@ -21,15 +24,14 @@ export const FilmGradeOverlay: React.FC = () => {
     <AbsoluteFill style={{pointerEvents: "none"}}>
       <AbsoluteFill
         style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.42) 100%)",
+          background: `radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,${vignetteStrength}) 100%)`,
         }}
       />
       <AbsoluteFill
         style={{
           backgroundImage: grainUrl,
           backgroundSize: "960px 540px",
-          opacity: 0.07,
+          opacity: grainOpacity,
           mixBlendMode: "overlay",
         }}
       />

@@ -5,7 +5,8 @@ import {PlaceholderAsset} from "./PlaceholderAsset";
 
 /**
  * Slow zoom/pan still scene (compare / office / dusk).
- * Base scale is always >= 1.08 so panning never exposes black edges.
+ * Gentle zoom (~1.02 -> 1.05) with pan kept inside the overscan
+ * margin of the current scale, so no black edges are exposed.
  */
 export const KenBurnsScene: React.FC<{
   scene: KenBurnsSceneData;
@@ -40,7 +41,7 @@ export const KenBurnsScene: React.FC<{
           width: "100%",
           height: "100%",
           objectFit: "cover",
-          transform: `scale(${Math.max(1.08, scale)}) translate(${x}px, ${y}px)`,
+          transform: `scale(${scale}) translate(${x}px, ${y}px)`,
         }}
       />
     </AbsoluteFill>

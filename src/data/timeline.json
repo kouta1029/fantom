@@ -59,59 +59,44 @@
       "targetLufs": -22
     },
     "bgm": {
-      "duckRampFrames": 18,
-      "duckedVolume": 0.32,
       "durationSeconds": 90.0,
-      "fullVolume": 0.85,
       "path": "episodes/ep01_xseed4000/assets/bgm/bgm.wav",
       "status": "placeholder",
       "targetLufs": -16
     },
+    "ducking": {
+      "baseVolume": 0.85,
+      "duckedRatio": 0.38,
+      "rampSec": 0.18
+    },
     "narrationEn": {
       "durationSeconds": 90.0,
       "path": "episodes/ep01_xseed4000/assets/audio/en/narration_en.wav",
+      "segments": [],
       "status": "placeholder",
       "targetLufs": -14
     },
     "narrationJa": {
       "durationSeconds": 90.0,
       "path": "episodes/ep01_xseed4000/assets/audio/ja/narration_ja.wav",
+      "segments": [],
       "status": "placeholder",
       "targetLufs": -14
     }
   },
   "episode": "ep01_xseed4000",
+  "filmGrade": {
+    "brightness": 0.98,
+    "contrast": 1.05,
+    "grainOpacity": 0.04,
+    "saturate": 0.86,
+    "sepia": 0.08,
+    "vignetteStrength": 0.3
+  },
   "fps": 30,
   "grossFrames": 2760,
   "grossSeconds": 92.0,
   "height": 1080,
-  "narrationSegments": [
-    {
-      "endFrame": 660,
-      "id": "n1",
-      "startFrame": 30
-    },
-    {
-      "endFrame": 1200,
-      "id": "n2",
-      "startFrame": 735
-    },
-    {
-      "endFrame": 1725,
-      "id": "n3",
-      "startFrame": 1260
-    },
-    {
-      "endFrame": 2190,
-      "id": "n4",
-      "startFrame": 1785
-    },
-    {
-      "endFrame": 2670,
-      "id": "n5",
-      "startFrame": 2250
-    }
-  ],
   "netFrames": 2700,
   "netSeconds": 90.0,
   "scenes": [
@@ -124,19 +109,26 @@
         {
           "asset": "scene_01b_summit",
           "crop": {
-            "note": "Helicopter/summit clip cropped toward the X-Seed 4000 subject (right-of-centre, upper third). Tune after real footage lands.",
-            "objectPosition": "68% 38%",
-            "scale": 1.18,
-            "translateXPercent": -4,
-            "translateYPercent": 2
+            "note": "Shallow animated zoom 1.04->1.09, origin centre-bottom, slight rightward pan: pyramid base and Mt Fuji (left) stay in frame, no black edges. Full scale comparison is scene_03.",
+            "objectPosition": "62% 42%",
+            "scaleFrom": 1.04,
+            "scaleTo": 1.09,
+            "transformOrigin": "center bottom",
+            "translateXFromPercent": 0,
+            "translateXPercent": -0.9,
+            "translateXToPercent": -1.8,
+            "translateYFromPercent": 0,
+            "translateYPercent": 0,
+            "translateYToPercent": 0.5
           },
           "durationInFrames": 375
         }
       ],
       "durationInFrames": 720,
       "hud": {
-        "line1": "TOKYO BAY, JAPAN",
-        "line2": "4,000 M — UNBUILT"
+        "line1": "HEIGHT",
+        "line2": "4,000 m",
+        "plateOpacity": 0.78
       },
       "id": "scene_01",
       "innerTransitionFrames": 15,
@@ -147,8 +139,9 @@
       "beforeAsset": "scene_02_before",
       "durationInFrames": 540,
       "hud": {
-        "line1": "X-SEED 4000",
-        "line2": "800 FLOORS / 6,000,000 RESIDENTS"
+        "line1": "SEA BASE",
+        "line2": "6 km",
+        "plateOpacity": 0.78
       },
       "id": "scene_02",
       "kind": "beforeAfterWipe",
@@ -159,17 +152,18 @@
       "asset": "scene_03_compare",
       "durationInFrames": 540,
       "hud": {
-        "line1": "SCALE COMPARISON",
-        "line2": "MT. FUJI 3,776 M"
+        "line1": "VS MT. FUJI",
+        "line2": "+224 m",
+        "plateOpacity": 0.78
       },
       "id": "scene_03",
       "kenBurns": {
-        "fromScale": 1.08,
-        "fromX": -18,
-        "fromY": 10,
-        "toScale": 1.18,
-        "toX": 18,
-        "toY": -10
+        "fromScale": 1.02,
+        "fromX": -14,
+        "fromY": 8,
+        "toScale": 1.05,
+        "toX": 14,
+        "toY": -8
       },
       "kind": "kenBurns"
     },
@@ -177,17 +171,18 @@
       "asset": "scene_04_office",
       "durationInFrames": 480,
       "hud": {
-        "line1": "TAISEI CORPORATION",
-        "line2": "PROPOSED 1995"
+        "line1": "800 FLOORS",
+        "line2": "CONCEPT c.1989–1995",
+        "plateOpacity": 0.55
       },
       "id": "scene_04",
       "kenBurns": {
-        "fromScale": 1.16,
-        "fromX": 16,
-        "fromY": -8,
-        "toScale": 1.08,
-        "toX": -16,
-        "toY": 8
+        "fromScale": 1.02,
+        "fromX": 14,
+        "fromY": -6,
+        "toScale": 1.05,
+        "toX": -14,
+        "toY": 6
       },
       "kind": "kenBurns"
     },
@@ -195,17 +190,18 @@
       "asset": "scene_05_dusk",
       "durationInFrames": 480,
       "hud": {
-        "line1": "THE UNFINISHED FUTURE",
-        "line2": "4,000 M ABOVE THE BAY"
+        "line1": "500K–1M",
+        "line2": "POP.",
+        "plateOpacity": 0.55
       },
       "id": "scene_05",
       "kenBurns": {
-        "fromScale": 1.08,
-        "fromX": 0,
-        "fromY": 14,
-        "toScale": 1.2,
-        "toX": 0,
-        "toY": -14
+        "fromScale": 1.02,
+        "fromX": -10,
+        "fromY": 8,
+        "toScale": 1.05,
+        "toX": 10,
+        "toY": -8
       },
       "kind": "kenBurns"
     }

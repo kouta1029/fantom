@@ -11,13 +11,18 @@ src/data/timeline.json with ffprobe-measured durations + asset status.
 Normalisation:
   - images : 1920x1080 PNG (scale to cover + centre crop)
   - clips  : 1920x1080, 30fps, silent MP4 (H.264), exactly the timeline
-             duration (trimmed if longer, last frame cloned via tpad if
-             shorter). The bay-wind SE (bay_wind_sub.wav, exactly 12.0s)
+             duration (trimmed if longer; time-stretched if shorter by
+             <=1.25x so no frozen tail shows; last-frame clone only as
+             fallback). The bay-wind SE (bay_wind_sub.wav, exactly 12.0s)
              is extracted from scene_01a_tiltup's audio.
   - audio  : loudnorm to ja/en narration -14 LUFS (trimmed/padded with
              silence to exactly 90.0s), bgm -16 LUFS (loops in Remotion,
              length unchanged), sfx -22 LUFS, 48 kHz stereo WAV
-             (two-pass loudnorm).
+             (two-pass loudnorm). Real narration also gets speech
+             segments [{startSec, endSec}] via silencedetect
+             (noise=-35dB, d=0.35) written to timeline.json for BGM
+             ducking; placeholder narration gets segments: [] (ducking
+             disabled).
 
 Raw files may keep their generator filenames: ASSET_ALIASES maps them to
 canonical stems (exact stem for images, filename prefix for clips, which
@@ -257,18 +262,44 @@ def convert_image(src: Path, dest: Path) -> None:
     )
 
 
+MAX_STRETCH = 1.25
+
+
+def clip_fit(src_dur: float | None, seconds: float) -> tuple[str, float]:
+    """How a source clip is fitted to `seconds`: (mode, stretch ratio).
+
+    Shorter sources are time-stretched (slow motion) when the ratio is
+    <= MAX_STRETCH, so no frozen tail is exposed; beyond that, or when
+    the duration is unknown, the last frame is cloned (tpad) instead.
+    Longer sources are trimmed.
+    """
+    if not src_dur:
+        return "last-frame padded", 1.0
+    if src_dur > seconds:
+        return "trimmed", 1.0
+    ratio = seconds / src_dur
+    if ratio <= 1.001:
+        return "exact length", 1.0
+    if ratio <= MAX_STRETCH:
+        return f"time-stretched x{ratio:.3f}", ratio
+    return "last-frame padded", 1.0
+
+
 def convert_clip(src: Path, dest: Path, seconds: float) -> None:
     """1920x1080/30fps/silent, exactly `seconds` long.
 
-    Longer sources are trimmed; shorter ones are padded by cloning the
-    last frame (tpad). Frame count is pinned so duration is exact.
+    Fit per clip_fit(): trim if longer, time-stretch if slightly shorter
+    (setpts, so motion continues to the last frame), tpad clone only as
+    fallback. Frame count is pinned so duration is exact.
     """
+    mode, ratio = clip_fit(probe_duration(src), seconds)
+    stretch = f"setpts=PTS*{ratio:.6f}," if mode.startswith("time-stretched") else ""
     ffmpeg(
         [
             "-i", str(src),
             "-vf",
             f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-            f"crop={WIDTH}:{HEIGHT},fps={FPS},"
+            f"crop={WIDTH}:{HEIGHT},{stretch}fps={FPS},"
             f"tpad=stop_mode=clone:stop_duration={seconds},"
             f"trim=duration={seconds},setpts=PTS-STARTPTS",
             "-frames:v", str(round(seconds * FPS)),
@@ -325,6 +356,57 @@ def loudnorm(
         ]
     )
     return measured
+
+
+def speech_segments(path: Path, duration: float | None) -> list[dict]:
+    """Speech intervals [{startSec, endSec}] via ffmpeg silencedetect.
+
+    Inverts detected silences (noise=-35dB, min duration 0.35s) over the
+    file duration; drops blips shorter than 0.15s and merges gaps under
+    0.35s. Used for narration-linked BGM ducking in Documentary.tsx.
+    """
+    if not duration:
+        return []
+    proc = run(
+        [
+            "ffmpeg", "-hide_banner", "-i", str(path),
+            "-af", "silencedetect=noise=-35dB:d=0.35",
+            "-f", "null", "-",
+        ],
+        check=False,
+    )
+    silences: list[tuple[float, float]] = []
+    start: float | None = None
+    for line in proc.stderr.splitlines():
+        m = re.search(r"silence_start:\s*([0-9.]+)", line)
+        if m:
+            start = float(m.group(1))
+            continue
+        m = re.search(r"silence_end:\s*([0-9.]+)", line)
+        if m and start is not None:
+            silences.append((start, float(m.group(1))))
+            start = None
+    if start is not None:
+        silences.append((start, duration))
+    segments: list[list[float]] = []
+    cursor = 0.0
+    for sil_start, sil_end in silences:
+        if sil_start > cursor:
+            segments.append([cursor, min(sil_start, duration)])
+        cursor = max(cursor, sil_end)
+    if cursor < duration:
+        segments.append([cursor, duration])
+    merged: list[list[float]] = []
+    for seg in segments:
+        if seg[1] - seg[0] < 0.15:
+            continue
+        if merged and seg[0] - merged[-1][1] < 0.35:
+            merged[-1][1] = seg[1]
+        else:
+            merged.append(seg)
+    return [
+        {"startSec": round(a, 3), "endSec": round(b, 3)} for a, b in merged
+    ]
 
 
 def placeholder_audio(kind: str, dest_wav: Path, tmp: Path) -> None:
@@ -428,11 +510,7 @@ def main() -> int:
             convert_clip(src, dest, seconds)
             info = probe_video(src)
             src_dur = probe_duration(src)
-            fit = (
-                "trimmed" if src_dur and src_dur > seconds
-                else "last-frame padded" if src_dur and src_dur < seconds
-                else "exact length"
-            )
+            fit = clip_fit(src_dur, seconds)[0]
             upscale = (
                 f"; upscaled from {info['height']}p"
                 if info.get("height") and info["height"] < HEIGHT
@@ -467,6 +545,7 @@ def main() -> int:
             placeholder_kind: str,
             label: str,
             exact_seconds: float | None = None,
+            speech: bool = False,
         ) -> None:
             src = (
                 find_raw(raw_dir, raw_stem, AUDIO_EXTS)
@@ -489,20 +568,24 @@ def main() -> int:
                 status, note = "placeholder", (
                     f"raw missing; placeholder generated + loudnorm {target} LUFS"
                 )
-            timeline["audio"][key].update(
-                status=status, durationSeconds=probe_duration(dest)
-            )
+            dur = probe_duration(dest)
+            update: dict = {"status": status, "durationSeconds": dur}
+            if speech:
+                segs = speech_segments(dest, dur) if status == "real" else []
+                update["segments"] = segs
+                note += f"; {len(segs)} speech segments"
+            timeline["audio"][key].update(**update)
             record(label, status, note, dest)
 
         do_audio(
             "narrationJa", raw / "audio" / "ja", None,
             pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
-            "narration_ja", exact_seconds=90.0,
+            "narration_ja", exact_seconds=90.0, speech=True,
         )
         do_audio(
             "narrationEn", raw / "audio" / "en", None,
             pub / "audio" / "en" / "narration_en.wav", -14, "narration",
-            "narration_en", exact_seconds=90.0,
+            "narration_en", exact_seconds=90.0, speech=True,
         )
         do_audio(
             "bgm", raw / "bgm", None,
