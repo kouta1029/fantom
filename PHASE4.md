@@ -103,13 +103,41 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
 | `Ferry_…mp4`（接頭辞で判定） | `scene_01a_tiltup` |
 | `Helicopter_…mp4`（接頭辞で判定） | `scene_01b_summit` |
 
-### 現在の素材状態（2026-12-19）
+### 現在の素材状態（2026-12-19 夜・音声配置後）
 
-画像6点＋クリップ3点＋海風SE（フェリークリップ音声から抽出）＝10/13点が
-実素材。残るプレースホルダーはナレーションja/enとBGMの3点のみ。
+画像6点＋クリップ3点＋海風SE＋日本語ナレーション＋BGM＝12/13点が実素材。
+残るプレースホルダーは英語ナレーションのみ（`segmentsEn: []`）。
 海風SEはscene_01（30s）の間ループ再生し、冒頭30fフェードイン・
 末尾75fフェードアウト、音量0.85。
 詳細は `episodes/ep01_xseed4000/ASSET_REPORT.md`。
+
+### 音声の配置と前処理（2026-12-19）
+
+- 日本語ナレーション: シーン別WAV `raw/audio/ja/scene_01.wav`〜`scene_05.wav`
+  （VOICEVOX 青山龍星、21.094/12.441/13.371/13.913/12.121s）。prepが
+  開始オフセット 2.5 / 30.5 / 47.5 / 62.3 / 77.0s（最終文は約89.12s終了、
+  `scripts/prep_assets.py` の `NARRATION_JA_SCENE_OFFSETS_SEC`）で90.0s
+  トラックへ合成し、-14 LUFS・48kHzへ正規化する。単一ファイル配置も
+  フォールバックとして可（シーン別が優先）。
+- BGM: `raw/bgm/dark_ambient_documentary_bgm_90s.mp3`（90.0s）を
+  -16 LUFS・48kHzへ正規化。海風SEは-22 LUFS。
+- ダッキング区間: prepのsilencedetect（-35dB / 0.35s）で実ナレーション
+  から `audioDucking.segments` を自動生成（2026-12-19実測33区間、
+  2.569〜89.042s）。発話中はBGMゲイン0.85→0.32
+  （attack 8f / release 18f）。
+- raw/配下のバイナリは `.gitignore` 対象でローカルのみ（GitHubへは
+  テキスト変更だけがpushされる）。clone後は音声・映像の原素材を
+  raw/へ再配置して `npm run prep` が必要。
+- リビール映像は `raw/clips/scene_01_reveal.mp4`（正規名）も配置済み。
+  元の `Aerial_view_of_X-Seed_4000_af485f24.mp4` も残しており、
+  prepは正規名を優先する（二重処理なし）。
+- 音付き90秒テストレンダー済み（2026-12-19夜、`out/ep01_intro_90s.mp4`、
+  69.7MB、レンダー19分50秒・concurrency=2）: 1920x1080/30fps/2,700f/
+  90.005s、AAC 48kHz、最終ミックス -14.57 LUFS integrated /
+  TP -0.22 dBTP（ピークは高め。公開前にリミッター等の最終マスタリング
+  検討）、blackdetect黒区間0件。ナレーション無音区間（43.5〜47.0s）の
+  BGMレベルは素材比-1.4dB＝ゲイン0.85ちょうどで、ダッキングの
+  ベースゲイン適用を確認。
 
 ## プレビュー／書き出し
 

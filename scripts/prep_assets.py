@@ -17,7 +17,12 @@ Normalisation:
              is extracted from scene_01a_tiltup's audio.
   - audio  : loudnorm to ja/en narration -14 LUFS (trimmed/padded with
              silence to exactly 90.0s), bgm -16 LUFS (loops in Remotion,
-             length unchanged), sfx -22 LUFS, 48 kHz stereo WAV
+             length unchanged), sfx -22 LUFS, 48 kHz stereo WAV.
+             Japanese narration may be supplied per scene as
+             raw/audio/ja/scene_01.wav..scene_05.wav; prep assembles
+             them onto a 90.0s track at NARRATION_JA_SCENE_OFFSETS_SEC
+             before loudnorm. A single narration file in raw/audio/ja/
+             is still accepted as fallback.
              (two-pass loudnorm). Real narration also gets speech
              segments [{startSec, endSec}] via silencedetect
              (noise=-35dB, d=0.35) written to timeline.json
@@ -105,6 +110,15 @@ PALETTES = {
     "scene_01a_tiltup": ("0x0d2b45", "0x5b8fb9"),
     "scene_01b_summit": ("0x1a3a5c", "0xe8c98a"),
 }
+
+# Japanese narration, per-scene WAVs (raw/audio/ja/scene_01.wav..scene_05.wav,
+# VOICEVOX 青山龍星, supplied 2026-12-19). Start offsets (seconds) align each
+# scene's narration to the 90s timeline: scene01 starts at 2.5s (after the
+# reveal establishes), later scenes just after their visual transition;
+# scene05 ends at ~89.12s. Scene durations 21.094/12.441/13.371/13.913/
+# 12.121s, so no two scenes overlap at these offsets.
+NARRATION_JA_SCENE_OFFSETS_SEC = [2.5, 30.5, 47.5, 62.3, 77.0]
+NARRATION_JA_SCENE_STEMS = [f"scene_0{i}" for i in range(1, 6)]
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 CLIP_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
@@ -369,6 +383,35 @@ def loudnorm(
     return measured
 
 
+def assemble_scene_narration(sources: list[Path], dest: Path) -> None:
+    """Place per-scene narration WAVs at their timeline offsets on a
+    90.0s 48 kHz stereo track (adelay + amix, silence elsewhere).
+    Loudnorm is applied afterwards by the caller."""
+    inputs: list[str] = []
+    chains: list[str] = []
+    for i, (src, offset) in enumerate(
+        zip(sources, NARRATION_JA_SCENE_OFFSETS_SEC)
+    ):
+        inputs += ["-i", str(src)]
+        delay_ms = round(offset * 1000)
+        chains.append(
+            f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,"
+            f"adelay={delay_ms}|{delay_ms}[s{i}]"
+        )
+    mix = "".join(f"[s{i}]" for i in range(len(sources)))
+    chains.append(
+        f"{mix}amix=inputs={len(sources)}:normalize=0,"
+        f"apad,atrim=0:90,asetpts=PTS-STARTPTS[out]"
+    )
+    ffmpeg(
+        [
+            *inputs, "-filter_complex", ";".join(chains),
+            "-map", "[out]", "-ar", "48000", "-ac", "2",
+            "-c:a", "pcm_s16le", str(dest),
+        ]
+    )
+
+
 def speech_segments(path: Path, duration: float | None) -> list[dict]:
     """Speech intervals [{startSec, endSec}] via ffmpeg silencedetect.
 
@@ -569,16 +612,29 @@ def main() -> int:
             label: str,
             exact_seconds: float | None = None,
             speech: bool = False,
+            src_override: Path | None = None,
+            note_override: str | None = None,
+            exclude_stems: set[str] | None = None,
         ) -> None:
-            src = (
-                find_raw(raw_dir, raw_stem, AUDIO_EXTS)
-                if raw_stem
-                else find_any_raw(raw_dir, AUDIO_EXTS)
-            )
+            if src_override is not None:
+                src: Path | None = src_override
+            elif raw_stem:
+                src = find_raw(raw_dir, raw_stem, AUDIO_EXTS)
+            elif exclude_stems:
+                src = next(
+                    (
+                        p for p in sorted(raw_dir.iterdir())
+                        if p.is_file() and p.suffix.lower() in AUDIO_EXTS
+                        and p.stem not in exclude_stems
+                    ),
+                    None,
+                ) if raw_dir.is_dir() else None
+            else:
+                src = find_any_raw(raw_dir, AUDIO_EXTS)
             if src:
                 measured = loudnorm(src, dest, target, exact_seconds)
                 status = "real"
-                note = (
+                note = note_override or (
                     f"loudnorm {target} LUFS from {src.relative_to(ROOT)} "
                     f"(measured input_i={measured.get('input_i', 'n/a')})"
                 )
@@ -600,11 +656,38 @@ def main() -> int:
             timeline["audio"][key].update(**update)
             record(label, status, note, dest)
 
-        do_audio(
-            "narrationJa", raw / "audio" / "ja", None,
-            pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
-            "narration_ja", exact_seconds=90.0, speech=True,
-        )
+        # Japanese narration: per-scene WAVs assembled at timeline
+        # offsets take precedence; a single file is the fallback
+        # (scene stems excluded so a partial set is never misread).
+        ja_scene_srcs = [
+            find_raw(raw / "audio" / "ja", stem, AUDIO_EXTS)
+            for stem in NARRATION_JA_SCENE_STEMS
+        ]
+        if all(ja_scene_srcs):
+            assembled = tmp / "narration_ja_assembled.wav"
+            assemble_scene_narration(
+                [p for p in ja_scene_srcs if p is not None], assembled
+            )
+            offsets = "/".join(
+                str(o) for o in NARRATION_JA_SCENE_OFFSETS_SEC
+            )
+            do_audio(
+                "narrationJa", raw / "audio" / "ja", None,
+                pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
+                "narration_ja", exact_seconds=90.0, speech=True,
+                src_override=assembled,
+                note_override=(
+                    "assembled from raw/audio/ja/scene_01..05.wav at "
+                    f"offsets {offsets}s + loudnorm -14 LUFS"
+                ),
+            )
+        else:
+            do_audio(
+                "narrationJa", raw / "audio" / "ja", None,
+                pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
+                "narration_ja", exact_seconds=90.0, speech=True,
+                exclude_stems=set(NARRATION_JA_SCENE_STEMS),
+            )
         do_audio(
             "narrationEn", raw / "audio" / "en", None,
             pub / "audio" / "en" / "narration_en.wav", -14, "narration",
