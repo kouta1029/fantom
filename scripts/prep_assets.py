@@ -10,10 +10,19 @@ src/data/timeline.json with ffprobe-measured durations + asset status.
 
 Normalisation:
   - images : 1920x1080 PNG (scale to cover + centre crop)
-  - clips  : 1920x1080, 30fps, silent MP4 (H.264). The bay-wind SE
-             (bay_wind_sub.wav) is extracted from scene_01a_tiltup's audio.
-  - audio  : loudnorm to ja/en narration -14 LUFS, bgm -16 LUFS,
-             sfx -22 LUFS, 48 kHz stereo WAV (two-pass loudnorm).
+  - clips  : 1920x1080, 30fps, silent MP4 (H.264), exactly the timeline
+             duration (trimmed if longer, last frame cloned via tpad if
+             shorter). The bay-wind SE (bay_wind_sub.wav, exactly 12.0s)
+             is extracted from scene_01a_tiltup's audio.
+  - audio  : loudnorm to ja/en narration -14 LUFS (trimmed/padded with
+             silence to exactly 90.0s), bgm -16 LUFS (loops in Remotion,
+             length unchanged), sfx -22 LUFS, 48 kHz stereo WAV
+             (two-pass loudnorm).
+
+Raw files may keep their generator filenames: ASSET_ALIASES maps them to
+canonical stems (exact stem for images, filename prefix for clips, which
+survives the ellipsis character in the uploaded names). A file already
+named with the canonical stem takes precedence over any alias.
 
 Missing raw assets get clearly labelled placeholders (gradient/label images,
 moving-gradient clips, ambient placeholder audio) so Remotion Studio never
@@ -46,8 +55,28 @@ IMAGES = [
     "scene_04_office",
     "scene_05_dusk",
 ]
-# clip stem -> placeholder duration in seconds (matches timeline allocation)
+# clip stem -> target duration in seconds (matches timeline allocation)
 CLIPS = {"scene_01a_tiltup": 12.0, "scene_01b_summit": 12.5}
+
+# canonical stem -> raw filename aliases (exact stem, or prefix if it ends
+# with "_"). Canonical-stem files take precedence. Uploaded 2026-12-19.
+ASSET_ALIASES = {
+    # ferry-deck pyramid view
+    "scene_01_base": ["Gemini_Generated_Image_9a83fef7acf28a2a"],
+    # Tokyo Bay / Rainbow Bridge, no pyramid
+    "scene_02_before": ["Gemini_Generated_Image_456120bf077f1a7f"],
+    # same angle with pyramid
+    "scene_02_after": ["Gemini_Generated_Image_5895fee7b91eb9f3"],
+    # aerial pyramid + Mt Fuji
+    "scene_03_compare": ["Gemini_Generated_Image_adec83c87b687466"],
+    # 1990s office with pyramid model
+    "scene_04_office": ["Gemini_Generated_Image_a50ea027770e8ebb"],
+    # dusk pyramid over bay
+    "scene_05_dusk": ["Gemini_Generated_Image_1a49925767f14b4c"],
+    # prefixes: uploaded names contain an ellipsis character mid-name
+    "scene_01a_tiltup": ["Ferry_"],
+    "scene_01b_summit": ["Helicopter_"],
+}
 
 # distinct placeholder palettes per asset (c0, c1)
 PALETTES = {
@@ -107,12 +136,44 @@ def probe_has_audio(path: Path) -> bool:
 
 
 def find_raw(directory: Path, stem: str, exts: set[str]) -> Path | None:
+    """Canonical-stem file first, then ASSET_ALIASES (exact stem / prefix)."""
     if not directory.is_dir():
         return None
-    for p in sorted(directory.iterdir()):
-        if p.is_file() and p.stem == stem and p.suffix.lower() in exts:
+    files = [
+        p for p in sorted(directory.iterdir())
+        if p.is_file() and p.suffix.lower() in exts
+    ]
+    for p in files:
+        if p.stem == stem:
             return p
+    for alias in ASSET_ALIASES.get(stem, []):
+        for p in files:
+            if alias.endswith("_"):
+                if p.name.startswith(alias):
+                    return p
+            elif p.stem == alias:
+                return p
     return None
+
+
+def probe_video(path: Path) -> dict:
+    """First video stream's width/height/fps, for report notes."""
+    proc = run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,r_frame_rate",
+            "-of", "json", str(path),
+        ],
+        check=False,
+    )
+    try:
+        stream = json.loads(proc.stdout)["streams"][0]
+        num, _, den = stream["r_frame_rate"].partition("/")
+        fps = round(float(num) / float(den), 3) if den and float(den) else None
+        return {"width": stream["width"], "height": stream["height"], "fps": fps}
+    except (KeyError, IndexError, ValueError, ZeroDivisionError,
+            json.JSONDecodeError):
+        return {}
 
 
 def find_any_raw(directory: Path, exts: set[str]) -> Path | None:
@@ -196,26 +257,47 @@ def convert_image(src: Path, dest: Path) -> None:
     )
 
 
-def convert_clip(src: Path, dest: Path) -> None:
+def convert_clip(src: Path, dest: Path, seconds: float) -> None:
+    """1920x1080/30fps/silent, exactly `seconds` long.
+
+    Longer sources are trimmed; shorter ones are padded by cloning the
+    last frame (tpad). Frame count is pinned so duration is exact.
+    """
     ffmpeg(
         [
             "-i", str(src),
             "-vf",
             f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-            f"crop={WIDTH}:{HEIGHT},fps={FPS}",
+            f"crop={WIDTH}:{HEIGHT},fps={FPS},"
+            f"tpad=stop_mode=clone:stop_duration={seconds},"
+            f"trim=duration={seconds},setpts=PTS-STARTPTS",
+            "-frames:v", str(round(seconds * FPS)),
             "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
             "-crf", "18", "-preset", "medium", str(dest),
         ]
     )
 
 
-def loudnorm(src: Path, dest: Path, target_lufs: float) -> dict:
-    """Two-pass loudnorm to target LUFS, 48 kHz stereo WAV. Returns measured."""
+def loudnorm(
+    src: Path, dest: Path, target_lufs: float,
+    exact_seconds: float | None = None,
+) -> dict:
+    """Two-pass loudnorm to target LUFS, 48 kHz stereo WAV. Returns measured.
+
+    With exact_seconds, the source is first trimmed / padded with silence
+    to that length, so the measurement (and final loudness) covers the
+    exact output duration.
+    """
+    pre = (
+        f"apad,atrim=0:{exact_seconds},asetpts=PTS-STARTPTS,"
+        if exact_seconds
+        else ""
+    )
     base = f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11"
     first = run(
         [
             "ffmpeg", "-hide_banner", "-i", str(src),
-            "-af", f"{base}:print_format=json", "-f", "null", "-",
+            "-af", f"{pre}{base}:print_format=json", "-f", "null", "-",
         ],
         check=False,
     )
@@ -238,7 +320,7 @@ def loudnorm(src: Path, dest: Path, target_lufs: float) -> dict:
         filt = base  # silent/near-silent source: single pass
     ffmpeg(
         [
-            "-i", str(src), "-af", filt, "-ar", "48000", "-ac", "2",
+            "-i", str(src), "-af", f"{pre}{filt}", "-ar", "48000", "-ac", "2",
             "-c:a", "pcm_s16le", str(dest),
         ]
     )
@@ -343,8 +425,25 @@ def main() -> int:
         if stem == "scene_01a_tiltup":
             tiltup_raw = src
         if src:
-            convert_clip(src, dest)
-            status, note = "real", f"converted from raw/clips/{src.name} (silent)"
+            convert_clip(src, dest, seconds)
+            info = probe_video(src)
+            src_dur = probe_duration(src)
+            fit = (
+                "trimmed" if src_dur and src_dur > seconds
+                else "last-frame padded" if src_dur and src_dur < seconds
+                else "exact length"
+            )
+            upscale = (
+                f"; upscaled from {info['height']}p"
+                if info.get("height") and info["height"] < HEIGHT
+                else ""
+            )
+            status, note = "real", (
+                f"converted from raw/clips/{src.name} "
+                f"({info.get('width')}x{info.get('height')} "
+                f"{info.get('fps')}fps {src_dur}s -> {WIDTH}x{HEIGHT} "
+                f"{FPS}fps silent, {fit} to {seconds}s{upscale})"
+            )
         elif dest.exists():
             status, note = "placeholder", "raw missing; existing placeholder kept"
         else:
@@ -367,6 +466,7 @@ def main() -> int:
             target: float,
             placeholder_kind: str,
             label: str,
+            exact_seconds: float | None = None,
         ) -> None:
             src = (
                 find_raw(raw_dir, raw_stem, AUDIO_EXTS)
@@ -374,7 +474,7 @@ def main() -> int:
                 else find_any_raw(raw_dir, AUDIO_EXTS)
             )
             if src:
-                measured = loudnorm(src, dest, target)
+                measured = loudnorm(src, dest, target, exact_seconds)
                 status = "real"
                 note = (
                     f"loudnorm {target} LUFS from {src.relative_to(ROOT)} "
@@ -385,7 +485,7 @@ def main() -> int:
             else:
                 ph = tmp / f"{key}_src.wav"
                 placeholder_audio(placeholder_kind, ph, tmp)
-                loudnorm(ph, dest, target)
+                loudnorm(ph, dest, target, exact_seconds)
                 status, note = "placeholder", (
                     f"raw missing; placeholder generated + loudnorm {target} LUFS"
                 )
@@ -397,12 +497,12 @@ def main() -> int:
         do_audio(
             "narrationJa", raw / "audio" / "ja", None,
             pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
-            "narration_ja",
+            "narration_ja", exact_seconds=90.0,
         )
         do_audio(
             "narrationEn", raw / "audio" / "en", None,
             pub / "audio" / "en" / "narration_en.wav", -14, "narration",
-            "narration_en",
+            "narration_en", exact_seconds=90.0,
         )
         do_audio(
             "bgm", raw / "bgm", None,
@@ -422,12 +522,14 @@ def main() -> int:
                     "-ar", "48000", "-ac", "2", str(extracted),
                 ]
             )
-            loudnorm(extracted, wind_dest, -22)
+            loudnorm(extracted, wind_dest, -22, exact_seconds=12.0)
             status, note = "real", (
-                "extracted from scene_01a_tiltup audio + loudnorm -22 LUFS"
+                f"extracted from scene_01a_tiltup audio "
+                f"({probe_duration(tiltup_raw)}s source, padded/trimmed "
+                f"to 12.0s) + loudnorm -22 LUFS"
             )
         elif wind_raw:
-            loudnorm(wind_raw, wind_dest, -22)
+            loudnorm(wind_raw, wind_dest, -22, exact_seconds=12.0)
             status, note = "real", f"loudnorm -22 LUFS from raw/sfx/{wind_raw.name}"
         elif wind_dest.exists():
             status, note = "placeholder", (
@@ -436,7 +538,7 @@ def main() -> int:
         else:
             ph = tmp / "wind_src.wav"
             placeholder_audio("wind", ph, tmp)
-            loudnorm(ph, wind_dest, -22)
+            loudnorm(ph, wind_dest, -22, exact_seconds=12.0)
             status, note = "placeholder", (
                 "no tiltup audio / raw sfx; placeholder generated + loudnorm -22 LUFS"
             )
@@ -474,7 +576,8 @@ def main() -> int:
         + (": " + ", ".join(r["asset"] for r in missing) if missing else ""),
         "",
         "To replace a placeholder: drop the real file into the matching "
-        "`episodes/" + ep + "/raw/...` folder (same stem for images/clips) "
+        "`episodes/" + ep + "/raw/...` folder (canonical stem, or a "
+        "filename listed in ASSET_ALIASES in scripts/prep_assets.py) "
         "and re-run `python3 scripts/prep_assets.py --ep " + ep + "`.",
         "",
     ]

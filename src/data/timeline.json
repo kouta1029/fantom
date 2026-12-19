@@ -4,49 +4,49 @@
       "durationSeconds": null,
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_01_base.png",
-      "status": "placeholder"
+      "status": "real"
     },
     "scene_01a_tiltup": {
       "durationSeconds": 12.0,
       "kind": "clip",
       "path": "episodes/ep01_xseed4000/assets/clips/scene_01a_tiltup.mp4",
-      "status": "placeholder"
+      "status": "real"
     },
     "scene_01b_summit": {
       "durationSeconds": 12.5,
       "kind": "clip",
       "path": "episodes/ep01_xseed4000/assets/clips/scene_01b_summit.mp4",
-      "status": "placeholder"
+      "status": "real"
     },
     "scene_02_after": {
       "durationSeconds": null,
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_02_after.png",
-      "status": "placeholder"
+      "status": "real"
     },
     "scene_02_before": {
       "durationSeconds": null,
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_02_before.png",
-      "status": "placeholder"
+      "status": "real"
     },
     "scene_03_compare": {
       "durationSeconds": null,
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_03_compare.png",
-      "status": "placeholder"
+      "status": "real"
     },
     "scene_04_office": {
       "durationSeconds": null,
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_04_office.png",
-      "status": "placeholder"
+      "status": "real"
     },
     "scene_05_dusk": {
       "durationSeconds": null,
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_05_dusk.png",
-      "status": "placeholder"
+      "status": "real"
     }
   },
   "audio": {
@@ -55,7 +55,7 @@
       "durationSeconds": 12.0,
       "path": "episodes/ep01_xseed4000/assets/sfx/bay_wind_sub.wav",
       "startFrame": 0,
-      "status": "placeholder",
+      "status": "real",
       "targetLufs": -22
     },
     "bgm": {

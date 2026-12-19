@@ -43,10 +43,15 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
 ```
 
 - 画像 → 1920x1080 PNG（cover scale＋crop）
-- 動画 → 1920x1080・30fps・無音MP4。`scene_01a_tiltup` の音声からは
-  海風SE `bay_wind_sub.wav`（先頭12秒）を抽出
-- 音声 → loudnorm 2パス正規化・48kHz：ナレーション ja/en −14 LUFS、
-  BGM −16 LUFS、SFX −22 LUFS
+- 動画 → 1920x1080・30fps・無音MP4、尺はタイムライン配分どおり厳密に
+  合わせる（01a=12.0s / 01b=12.5s）。長い素材はトリム、短い素材は
+  最終フレームを複製してパッド（tpad）。現行クリップは1280x720・24fps・
+  11.029sのため、720pからのアップスケール＋約1〜1.5sの静止パッドになる
+- 海風SE `bay_wind_sub.wav` は `scene_01a_tiltup` の音声から抽出し、
+  12.0sちょうどにトリム／無音パッドして −22 LUFS に正規化
+- 音声 → loudnorm 2パス正規化・48kHz：ナレーション ja/en −14 LUFS
+  （90.0sちょうどにトリム／無音パッド）、BGM −16 LUFS（Remotion側で
+  ループするため尺は変更しない）、SFX −22 LUFS
 - `ffprobe` 実測秒数と素材状態（real / placeholder）を
   `src/data/timeline.json` に反映し、`episodes/ep01_xseed4000/ASSET_REPORT.md`
   に欠損一覧を書く
@@ -65,6 +70,27 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
 
 置いたら `npm run prep` を再実行するだけ。`timeline.json` の status が
 `real` に変わる。
+
+生成AI素材のファイル名のまま置いてもよい。`scripts/prep_assets.py` の
+`ASSET_ALIASES` が正規名へ解決する（正規名のファイルがあればそちら優先）。
+2026-12-19投入分の対応:
+
+| rawファイル | 正規名 |
+|---|---|
+| `Gemini_Generated_Image_9a83fef7acf28a2a.jpeg`（フェリー甲板） | `scene_01_base` |
+| `Gemini_Generated_Image_456120bf077f1a7f.jpeg`（東京湾・ピラミッドなし） | `scene_02_before` |
+| `Gemini_Generated_Image_5895fee7b91eb9f3.jpeg`（同アングル・ピラミッドあり） | `scene_02_after` |
+| `Gemini_Generated_Image_adec83c87b687466.jpeg`（空撮＋富士山） | `scene_03_compare` |
+| `Gemini_Generated_Image_a50ea027770e8ebb.jpeg`（1990年代オフィス＋模型） | `scene_04_office` |
+| `Gemini_Generated_Image_1a49925767f14b4c.jpeg`（夕景） | `scene_05_dusk` |
+| `Ferry_…mp4`（接頭辞で判定） | `scene_01a_tiltup` |
+| `Helicopter_…mp4`（接頭辞で判定） | `scene_01b_summit` |
+
+### 現在の素材状態（2026-12-19）
+
+画像6点＋クリップ2点＝8/12点が実素材、海風SEもフェリークリップ音声から
+抽出した実素材。残るプレースホルダーはナレーションja/enとBGMの3点のみ。
+詳細は `episodes/ep01_xseed4000/ASSET_REPORT.md`。
 
 ## プレビュー／書き出し
 
