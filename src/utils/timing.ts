@@ -1,4 +1,4 @@
-import type {SceneData, SpeechSegment} from "../types/timeline";
+import type {AudioDucking, SceneData} from "../types/timeline";
 
 /** Sum of scene durations before transition overlaps are subtracted. */
 export const grossFrames = (scenes: SceneData[]): number =>
@@ -7,7 +7,7 @@ export const grossFrames = (scenes: SceneData[]): number =>
 /**
  * Net composition length: each of the (scenes.length - 1) transitions
  * overlaps the neighbouring scenes by `transitionFrames`.
- * ep01: 2760 gross - 4 * 15 = 2700 net (90.00s @ 30fps).
+ * ep01: 900+525+465+450+420 = 2760 gross - 4 * 15 = 2700 net (90.00s @ 30fps).
  */
 export const netFrames = (
   scenes: SceneData[],
@@ -41,30 +41,33 @@ export const secondsToFrames = (seconds: number, fps: number): number =>
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 
 /**
- * BGM volume at a given composition frame, ducked under the selected
- * narration's speech segments (seconds, from silencedetect in prep).
- * `baseVolume` outside speech, `baseVolume * duckedRatio` while speaking,
- * linear ramps of `rampSec` on both sides. Empty segments (placeholder
- * narration) -> constant baseVolume, ducking disabled.
+ * BGM volume at a given composition frame, ducked under narration speech
+ * segments (seconds, from silencedetect in prep). bgmBaseGain outside
+ * speech, bgmDuckGain while speaking, linear attack/release ramps in
+ * frames. Disabled or empty segments (placeholder narration) -> constant
+ * bgmBaseGain.
  */
 export const duckedBgmVolume = (
   frame: number,
   fps: number,
-  segments: SpeechSegment[],
-  baseVolume: number,
-  duckedRatio: number,
-  rampSec: number,
+  ducking: AudioDucking,
+  language: "ja" | "en",
 ): number => {
-  if (segments.length === 0) {
-    return baseVolume;
+  const segments = language === "en" ? ducking.segmentsEn : ducking.segments;
+  if (!ducking.enabled || segments.length === 0) {
+    return ducking.bgmBaseGain;
   }
   const t = frame / fps;
-  const ramp = Math.max(0.01, rampSec);
+  const attack = Math.max(1, ducking.attackFrames) / fps;
+  const release = Math.max(1, ducking.releaseFrames) / fps;
   let duckAmount = 0;
   for (const seg of segments) {
-    const fadeIn = clamp01((t - (seg.startSec - ramp)) / ramp);
-    const fadeOut = clamp01((seg.endSec + ramp - t) / ramp);
+    const fadeIn = clamp01((t - (seg.startSec - attack)) / attack);
+    const fadeOut = clamp01((seg.endSec + release - t) / release);
     duckAmount = Math.max(duckAmount, Math.min(fadeIn, fadeOut));
   }
-  return baseVolume * (1 - (1 - duckedRatio) * duckAmount);
+  return (
+    ducking.bgmBaseGain +
+    (ducking.bgmDuckGain - ducking.bgmBaseGain) * duckAmount
+  );
 };

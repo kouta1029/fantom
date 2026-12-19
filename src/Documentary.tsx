@@ -19,28 +19,38 @@ export type DocumentaryProps = {
 } & Record<string, unknown>;
 
 const SceneLayer: React.FC<{scene: SceneData}> = ({scene}) => {
-  switch (scene.kind) {
-    case "videoClip":
-      return <VideoClipScene scene={scene} assets={timeline.assets} />;
-    case "beforeAfterWipe":
+  switch (scene.type) {
+    case "video_sequence":
+      return (
+        <VideoClipScene
+          scene={scene}
+          assets={timeline.assets}
+          fps={timeline.fps}
+        />
+      );
+    case "wipe":
       return <BeforeAfterWipe scene={scene} assets={timeline.assets} />;
-    case "kenBurns":
+    case "kenburns":
       return <KenBurnsScene scene={scene} assets={timeline.assets} />;
   }
 };
 
 /**
- * 『X-Seed 4000』intro: 5 scenes, gross 2760f, 4 x 15f fade overlaps,
- * net 2700f = 90.00s @ 30fps. All timing/HUD/audio data is JSON-driven
- * (src/data/timeline.json, refreshed by scripts/prep_assets.py).
+ * 『X-Seed 4000』intro: 5 scenes (900/525/465/450/420f), gross 2760f,
+ * 4 x 15f fade overlaps, net 2700f = 90.00s @ 30fps. All timing/HUD/
+ * audio data is JSON-driven (src/data/timeline.json, refreshed by
+ * scripts/prep_assets.py).
  *
  * Layer order: colour-graded scenes -> film grade overlay -> HUD (ungraded).
  */
 export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
-  const {scenes, transitionFrames, filmGrade, audio} = timeline;
+  const {scenes, transitionFrames, filmGrade, audio, audioDucking} = timeline;
   const starts = sceneStartFrames(scenes, transitionFrames);
   const total = netFrames(scenes, transitionFrames);
   const narration = language === "en" ? audio.narrationEn : audio.narrationJa;
+  const scene01 = scenes[0];
+  const ambientSfx =
+    scene01.type === "video_sequence" ? scene01.ambientSfx : undefined;
 
   return (
     <AbsoluteFill style={{backgroundColor: "#000"}}>
@@ -85,12 +95,17 @@ export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
             durationInFrames={until - from}
             layout="none"
           >
-            <UniversalHUD hud={scene.hud} durationInFrames={until - from} />
+            <UniversalHUD
+              hud={scene.hud}
+              durationInFrames={until - from}
+              plateOpacityBright={filmGrade.hudPlateOpacityBright}
+              plateOpacityDark={filmGrade.hudPlateOpacityDark}
+            />
           </Sequence>
         );
       })}
 
-      {/* Audio: narration (ja/en), ducked BGM, bay-wind SFX at the open. */}
+      {/* Audio: narration (ja/en), ducked BGM, bay-wind ambient in scene_01. */}
       {narration.status !== "missing" ? (
         <Audio src={staticFile(narration.path)} />
       ) : null}
@@ -99,24 +114,29 @@ export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
           src={staticFile(audio.bgm.path)}
           loop
           volume={(frame) =>
-            duckedBgmVolume(
-              frame,
-              timeline.fps,
-              narration.segments,
-              audio.ducking.baseVolume,
-              audio.ducking.duckedRatio,
-              audio.ducking.rampSec,
-            )
+            duckedBgmVolume(frame, timeline.fps, audioDucking, language)
           }
         />
       ) : null}
-      {audio.bayWind.status !== "missing" ? (
+      {ambientSfx && audio.bayWind.status !== "missing" ? (
         <Sequence
-          from={audio.bayWind.startFrame}
-          durationInFrames={audio.bayWind.durationInFrames}
+          durationInFrames={scene01.durationInFrames}
           layout="none"
         >
-          <Audio src={staticFile(audio.bayWind.path)} />
+          {/* 12s bay-wind file looped under the 30s scene_01, faded in
+              over 30f and out over the last 75f (into the scene fade). */}
+          <Audio
+            src={staticFile(ambientSfx)}
+            loop
+            volume={(frame) => {
+              const fadeIn = Math.min(1, frame / 30);
+              const fadeOut = Math.min(
+                1,
+                Math.max(0, (scene01.durationInFrames - frame) / 75),
+              );
+              return 0.85 * Math.min(fadeIn, fadeOut);
+            }}
+          />
         </Sequence>
       ) : null}
     </AbsoluteFill>

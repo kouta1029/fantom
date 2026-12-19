@@ -1,6 +1,6 @@
 import React from "react";
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from "remotion";
-import type {AssetRef, BeforeAfterSceneData} from "../types/timeline";
+import type {AssetRef, WipeSceneData} from "../types/timeline";
 import {PlaceholderAsset} from "./PlaceholderAsset";
 
 const fullBleed: React.CSSProperties = {
@@ -27,12 +27,16 @@ const Tag: React.FC<{text: string; side: "left" | "right"}> = ({text, side}) => 
   </div>
 );
 
+const stemOf = (src: string): string =>
+  src.split("/").pop()?.replace(/\.[^.]+$/, "") ?? src;
+
 /**
  * Scene 02: scene_02_before -> scene_02_after revealed by a white-line wipe
- * while scene progress runs from wipeStart (0.25) to wipeEnd (0.55).
+ * while scene progress runs from wipeStart (0.18) to wipeEnd (0.48).
+ * Scale fixed at 1.00 (no Ken Burns on the wipe cut).
  */
 export const BeforeAfterWipe: React.FC<{
-  scene: BeforeAfterSceneData;
+  scene: WipeSceneData;
   assets: Record<string, AssetRef>;
 }> = ({scene, assets}) => {
   const frame = useCurrentFrame();
@@ -47,23 +51,23 @@ export const BeforeAfterWipe: React.FC<{
     [0, 1, 1, 0],
     {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
   );
-  const before = assets[scene.beforeAsset];
-  const after = assets[scene.afterAsset];
+  const before = assets[stemOf(scene.beforeSrc)];
+  const after = assets[stemOf(scene.afterSrc)];
 
   return (
     <AbsoluteFill style={{backgroundColor: "#000", overflow: "hidden"}}>
       {before && before.status !== "missing" ? (
-        <Img src={staticFile(before.path)} style={fullBleed} />
+        <Img src={staticFile(scene.beforeSrc)} style={fullBleed} />
       ) : (
-        <PlaceholderAsset label={scene.beforeAsset} />
+        <PlaceholderAsset label={stemOf(scene.beforeSrc)} />
       )}
       <AbsoluteFill
         style={{clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0)`}}
       >
         {after && after.status !== "missing" ? (
-          <Img src={staticFile(after.path)} style={fullBleed} />
+          <Img src={staticFile(scene.afterSrc)} style={fullBleed} />
         ) : (
-          <PlaceholderAsset label={scene.afterAsset} />
+          <PlaceholderAsset label={stemOf(scene.afterSrc)} />
         )}
       </AbsoluteFill>
       <div

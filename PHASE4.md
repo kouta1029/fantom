@@ -15,10 +15,10 @@ src/
   Root.tsx                    ← Composition: Ep01XSeed4000Intro
   Documentary.tsx             ← 全体（色調補正／HUD分離／BGMダッキング）
   components/
-    VideoClipScene.tsx        ← 01a(360f)→15fフェード→01b(375f)、ヘリ側は浅いズーム1.04→1.09
-    BeforeAfterWipe.tsx       ← 進捗0.25〜0.55で白線ワイプ
-    KenBurnsScene.tsx         ← 比較／オフィス／夕景（1.02→1.05の緩やかなズーム、パン±14px内）
-    UniversalHUD.tsx          ← 左上 left:112px top:64px（EBU R95）、暗色プレート＋英語/数値2段
+    VideoClipScene.tsx        ← reveal(308f)→15f→tiltup(315f)→15f→summit(307f)、summitは1.05→1.09・origin 50% 85%
+    BeforeAfterWipe.tsx       ← 進捗0.18〜0.48で白線ワイプ（scale 1.00固定）
+    KenBurnsScene.tsx         ← 比較／オフィス／夕景（scene別scale/pan、黒縁防止クランプ付き）
+    UniversalHUD.tsx          ← 左上 left:112px top:64px（EBU R95）、暗色プレート＋eyebrow/title 2段、toneでプレート濃度切替
     FilmGradeOverlay.tsx      ← ビネット＋フレームseedの微細グレイン
     PlaceholderAsset.tsx      ← 欠損時の安全ガード表示
   types/timeline.ts
@@ -26,8 +26,16 @@ src/
   data/timeline.json          ← シーン尺・HUD・音声区間・素材状態（JSON駆動の正本）
 ```
 
-シーン配分（総和2,760f）: S1 動画720f / S2 ワイプ540f / S3 比較540f /
-S4 オフィス480f / S5 夕景480f。遷移は各15fフェード重複で正味2,700f。
+シーン配分（総和2,760f）: S1 動画30.0s=900f / S2 ワイプ17.5s=525f /
+S3 比較15.5s=465f / S4 オフィス15.0s=450f / S5 夕景14.0s=420f。
+遷移は各15fフェード重複で正味2,700f。
+
+S1のクリップ尺はフレーム単位で調整済み：指定の10.0+10.5+10.25=30.75sは
+15fフェード×2を引くと29.75sで30.0sに0.25s不足し、10.25s=307.5fも非整数の
+ため、reveal 308f（10.267s）/ tiltup 315f（10.5s）/ summit 307f（10.233s）
+＝総和930f−30f＝900fちょうどに配分した。public側のtiltup（12.0s）/
+summit（12.5s）は配分より長いが、RemotionがdurationInFramesで再生を
+トリムするためフリーズ末尾は露出しない。
 
 ## セットアップ（clone直後）
 
@@ -43,12 +51,12 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
 ```
 
 - 画像 → 1920x1080 PNG（cover scale＋crop）
-- 動画 → 1920x1080・30fps・無音MP4、尺はタイムライン配分どおり厳密に
-  合わせる（01a=12.0s / 01b=12.5s）。長い素材はトリム、短い素材は
-  1.25倍以内なら時間ストレッチ（スロー再生）で伸ばし、フリーズした
-  末尾を見せない（それ以上短い場合のみ最終フレーム複製 tpad）。
-  現行クリップは1280x720・24fps・11.029sのため、720pアップスケール＋
-  01a x1.088 / 01b x1.133 のストレッチになる
+- 動画 → 1920x1080・30fps・無音MP4、尺は厳密に合わせる
+  （reveal=308f=10.267s / 01a=12.0s / 01b=12.5s）。長い素材はトリム、
+  短い素材は1.25倍以内なら時間ストレッチ（スロー再生）で伸ばし、
+  フリーズした末尾を見せない（それ以上短い場合のみ最終フレーム複製 tpad）。
+  現行クリップは1280x720・24fpsのため720pアップスケール＋ストレッチ
+  （reveal 10.027s→x1.024 / 01a x1.088 / 01b x1.133）になる
 - 海風SE `bay_wind_sub.wav` は `scene_01a_tiltup` の音声から抽出し、
   12.0sちょうどにトリム／無音パッドして −22 LUFS に正規化
 - 音声 → loudnorm 2パス正規化・48kHz：ナレーション ja/en −14 LUFS
@@ -56,8 +64,10 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
   ループするため尺は変更しない）、SFX −22 LUFS
 - 実ナレーションからは silencedetect（noise=-35dB, d=0.35）で発話区間
   `segments: [{startSec, endSec}]` を生成し `timeline.json` の
-  `audio.narrationJa/En.segments` へ書き出す。プレースホルダーの間は
-  `segments: []` でダッキング無効（BGMは一定音量）
+  `audioDucking.segments`（ja）/ `segmentsEn`（en）へ書き出す。
+  プレースホルダーの間は `segments: []` でダッキング無効（BGM一定音量）。
+  prepは素材状態・実測尺・segments以外（audioDuckingのゲイン、filmGrade、
+  hud eyebrow/title/tone、シーン構成）を上書きしない
 - `ffprobe` 実測秒数と素材状態（real / placeholder）を
   `src/data/timeline.json` に反映し、`episodes/ep01_xseed4000/ASSET_REPORT.md`
   に欠損一覧を書く
@@ -69,7 +79,7 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
 | 種別 | 置き場所 | ファイル名 |
 |---|---|---|
 | 画像 | `episodes/ep01_xseed4000/raw/images/` | `scene_01_base` / `scene_02_before` / `scene_02_after` / `scene_03_compare` / `scene_04_office` / `scene_05_dusk`（拡張子任意） |
-| 動画 | `episodes/ep01_xseed4000/raw/clips/` | `scene_01a_tiltup.mp4` / `scene_01b_summit.mp4` |
+| 動画 | `episodes/ep01_xseed4000/raw/clips/` | `scene_01_reveal.mp4` / `scene_01a_tiltup.mp4` / `scene_01b_summit.mp4` |
 | ナレーション | `raw/audio/ja/` `raw/audio/en/` | 任意（先頭の音声ファイルを使用） |
 | BGM | `raw/bgm/` | 任意 |
 | SE | `raw/sfx/` | `bay_wind_sub.*`（無ければ tiltup 音声から抽出） |
@@ -89,13 +99,16 @@ python3 scripts/prep_assets.py --ep ep01_xseed4000   # または npm run prep
 | `Gemini_Generated_Image_adec83c87b687466.jpeg`（空撮＋富士山） | `scene_03_compare` |
 | `Gemini_Generated_Image_a50ea027770e8ebb.jpeg`（1990年代オフィス＋模型） | `scene_04_office` |
 | `Gemini_Generated_Image_1a49925767f14b4c.jpeg`（夕景） | `scene_05_dusk` |
+| `Aerial_view_of_X-Seed_4000_af485f24.mp4`（接頭辞 `Aerial_view_` で判定、改名せず別名解決） | `scene_01_reveal` |
 | `Ferry_…mp4`（接頭辞で判定） | `scene_01a_tiltup` |
 | `Helicopter_…mp4`（接頭辞で判定） | `scene_01b_summit` |
 
 ### 現在の素材状態（2026-12-19）
 
-画像6点＋クリップ2点＝8/12点が実素材、海風SEもフェリークリップ音声から
-抽出した実素材。残るプレースホルダーはナレーションja/enとBGMの3点のみ。
+画像6点＋クリップ3点＋海風SE（フェリークリップ音声から抽出）＝10/13点が
+実素材。残るプレースホルダーはナレーションja/enとBGMの3点のみ。
+海風SEはscene_01（30s）の間ループ再生し、冒頭30fフェードイン・
+末尾75fフェードアウト、音量0.85。
 詳細は `episodes/ep01_xseed4000/ASSET_REPORT.md`。
 
 ## プレビュー／書き出し
@@ -111,28 +124,33 @@ npx remotion render src/index.ts Ep01XSeed4000Intro out/ep01_intro_90s.mp4
 
 ## HUD文言と根拠
 
-| シーン | line1 | line2 | 根拠 |
+| シーン | eyebrow | title | 根拠 |
 |---|---|---|---|
-| 01 | HEIGHT | 4,000 m | 計画高さ4,000m |
-| 02 | SEA BASE | 6 km | 海上基部の直径約6km |
-| 03 | VS MT. FUJI | +224 m | 富士山3,776mとの差（4,000−3,776=224m） |
+| 01 | HEIGHT / 4,000 m | TOKYO BAY CONCEPT | 計画高さ4,000m |
+| 02 | SEA BASE / 6 km | MARITIME FOUNDATION | 海上基部の直径約6km |
+| 03 | VS MT. FUJI / +224 m | SCALE COMPARISON | 富士山3,776mとの差（4,000−3,776=224m） |
 | 04 | 800 FLOORS | CONCEPT c.1989–1995 | 800階。提案年は1989（日本語資料）／1995（英語資料）の揺れがあるためレンジ表記 |
-| 05 | 500K–1M | POP. | 想定人口50万〜100万（旧「6,000,000 RESIDENTS」は過大のため廃止） |
+| 05 | 500K–1M POP. | EP. 01 — X-SEED 4000 | 想定人口50万〜100万（旧「6,000,000 RESIDENTS」は過大のため廃止） |
 
-HUDプレートは `rgba(8,12,18,plateOpacity)`＋backdrop blur(8px)。
-明るい空のシーン01〜03は plateOpacity 0.78、暗部シーン04/05は0.55
-（既定0.75）。2行目には文字影 `0 1px 10px rgba(0,0,0,0.85)`。
+HUDプレートは `rgba(8,12,18,opacity)`＋backdrop blur(8px)。濃度は
+`hud.tone` で切替：bright（シーン01〜03）は
+`filmGrade.hudPlateOpacityBright` 0.76、dark（04/05）は
+`hudPlateOpacityDark` 0.55。eyebrow/titleとも文字影
+`0 1px 10px rgba(0,0,0,0.85)`。
 
 ## 既定値・注意
 
-- 調整値はすべて `src/data/timeline.json`：HUD文言・plateOpacity、
-  ヘリクロップ（scale 1.04→1.09、transformOrigin center bottom、
-  右寄りパン。基部と富士山を画内に残し、全体比較はシーン03が担う）、
-  Ken Burns（1.02→1.05、パン±14px内。ワイプのシーン02はscale 1.00固定）、
+- 調整値はすべて `src/data/timeline.json`：HUD eyebrow/title/tone、
+  クリップ別 scaleFrom/scaleTo/origin（summit 1.05→1.09・origin 50% 85%
+  で基部を画内に残す）、Ken Burns（S3 1.0→1.06 pan -12/-6、S4 1.06→1.01
+  ズームアウト pan 10/4、S5 1.0→1.05 pan 0/-10。panは総移動量で
+  -pan/2→+pan/2、scale 1.0付近では黒縁防止のためオーバースキャン余白へ
+  クランプされる。ワイプのシーン02はscale 1.00固定）、
   filmGrade（contrast 1.05 / saturate 0.86 / vignetteStrength 0.30 /
-  grainOpacity 0.04）
-- BGMダッキング: `audio.ducking`（baseVolume 0.85、発話中はその
-  duckedRatio 0.38倍≒0.32、約8.5dB減、ランプ rampSec 0.18s）。
-  選択言語の segments を走査する。segments が空ならダッキング無効
+  grainOpacity 0.04 / hudPlateOpacityBright 0.76 / Dark 0.55）
+- BGMダッキング: `audioDucking`（enabled、bgmBaseGain 0.85、
+  bgmDuckGain 0.32、attackFrames 8 / releaseFrames 18）。
+  選択言語の segments（ja=`segments`、en=`segmentsEn`）を走査する。
+  segments が空ならダッキング無効
 - 全体色調補正はシーンレイヤーのみに適用し、HUDはグレード外（分離）
 - Remotion のライセンス条件（チーム規模等）は公式ドキュメントを確認すること

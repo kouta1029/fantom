@@ -3,20 +3,22 @@ import {interpolate, useCurrentFrame} from "remotion";
 import type {HudText} from "../types/timeline";
 
 /**
- * Top-left HUD: English line + numeric line on a dark plate.
+ * Top-left HUD: small eyebrow line + large title line on a dark plate.
  * Position left:112px / top:64px keeps text inside the EBU R95 title-safe
  * area for 1920x1080. Rendered above the film grade (never colour-graded).
  * Expects to be mounted inside a <Sequence> spanning its scene, so
  * useCurrentFrame() is scene-local.
  *
- * The plate (rgba(8,12,18,plateOpacity) + backdrop blur) keeps the white
- * text readable over bright overcast sky; plateOpacity is per-scene in
- * timeline.json (0.78 bright scenes, 0.55 dark scenes, default 0.75).
+ * Plate opacity comes from hud.tone: bright-sky scenes use
+ * filmGrade.hudPlateOpacityBright (0.76), dark scenes
+ * hudPlateOpacityDark (0.55), over rgba(8,12,18) + backdrop blur(8px).
  */
 export const UniversalHUD: React.FC<{
   hud: HudText;
   durationInFrames: number;
-}> = ({hud, durationInFrames}) => {
+  plateOpacityBright: number;
+  plateOpacityDark: number;
+}> = ({hud, durationInFrames, plateOpacityBright, plateOpacityDark}) => {
   const frame = useCurrentFrame();
   const opacity = interpolate(
     frame,
@@ -28,7 +30,8 @@ export const UniversalHUD: React.FC<{
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const plateOpacity = hud.plateOpacity ?? 0.75;
+  const plateOpacity =
+    hud.tone === "bright" ? plateOpacityBright : plateOpacityDark;
 
   return (
     <div
@@ -59,27 +62,27 @@ export const UniversalHUD: React.FC<{
       />
       <div
         style={{
-          fontSize: 44,
-          fontWeight: 700,
-          letterSpacing: 7,
+          fontSize: 28,
+          fontWeight: 600,
+          letterSpacing: 5,
           whiteSpace: "nowrap",
-          textShadow: "0 2px 16px rgba(0,0,0,0.85)",
+          color: "#e8c98a",
+          textShadow: "0 1px 10px rgba(0, 0, 0, 0.85)",
         }}
       >
-        {hud.line1}
+        {hud.eyebrow}
       </div>
       <div
         style={{
-          fontSize: 32,
-          fontWeight: 500,
-          letterSpacing: 4,
+          fontSize: 44,
+          fontWeight: 700,
+          letterSpacing: 7,
           marginTop: 10,
-          opacity: 0.95,
           whiteSpace: "nowrap",
           textShadow: "0 1px 10px rgba(0, 0, 0, 0.85)",
         }}
       >
-        {hud.line2}
+        {hud.title}
       </div>
     </div>
   );

@@ -1,9 +1,188 @@
 {
+  "episode": "ep01_xseed4000",
+  "title": "X-Seed 4000",
+  "series": "未完の巨大計画 AI復元",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "transitionFrames": 15,
+  "grossFrames": 2760,
+  "netFrames": 2700,
+  "grossSeconds": 92.0,
+  "netSeconds": 90.0,
+  "audioDucking": {
+    "enabled": true,
+    "bgmBaseGain": 0.85,
+    "bgmDuckGain": 0.32,
+    "attackFrames": 8,
+    "releaseFrames": 18,
+    "segments": [],
+    "segmentsEn": []
+  },
+  "filmGrade": {
+    "contrast": 1.05,
+    "saturate": 0.86,
+    "vignetteStrength": 0.3,
+    "grainOpacity": 0.04,
+    "hudPlateOpacityBright": 0.76,
+    "hudPlateOpacityDark": 0.55,
+    "brightness": 0.98,
+    "sepia": 0.08
+  },
+  "scenes": [
+    {
+      "id": "scene_01",
+      "type": "video_sequence",
+      "durationSec": 30.0,
+      "durationInFrames": 900,
+      "hud": {
+        "eyebrow": "HEIGHT / 4,000 m",
+        "title": "TOKYO BAY CONCEPT",
+        "tone": "bright"
+      },
+      "clips": [
+        {
+          "asset": "scene_01_reveal",
+          "src": "episodes/ep01_xseed4000/assets/clips/scene_01_reveal.mp4",
+          "startFromSec": 0.0,
+          "durationSec": 10.267,
+          "durationInFrames": 308,
+          "playbackRate": 1.0,
+          "scaleFrom": 1.0,
+          "scaleTo": 1.0,
+          "origin": "50% 50%"
+        },
+        {
+          "asset": "scene_01a_tiltup",
+          "src": "episodes/ep01_xseed4000/assets/clips/scene_01a_tiltup.mp4",
+          "startFromSec": 0.0,
+          "durationSec": 10.5,
+          "durationInFrames": 315,
+          "playbackRate": 1.0,
+          "scaleFrom": 1.0,
+          "scaleTo": 1.02,
+          "origin": "50% 50%"
+        },
+        {
+          "asset": "scene_01b_summit",
+          "src": "episodes/ep01_xseed4000/assets/clips/scene_01b_summit.mp4",
+          "startFromSec": 0.0,
+          "durationSec": 10.233,
+          "durationInFrames": 307,
+          "playbackRate": 1.0,
+          "scaleFrom": 1.05,
+          "scaleTo": 1.09,
+          "origin": "50% 85%"
+        }
+      ],
+      "clipCrossfadeFrames": 15,
+      "ambientSfx": "episodes/ep01_xseed4000/assets/sfx/bay_wind_sub.wav"
+    },
+    {
+      "id": "scene_02",
+      "type": "wipe",
+      "durationSec": 17.5,
+      "durationInFrames": 525,
+      "beforeSrc": "episodes/ep01_xseed4000/assets/images/scene_02_before.png",
+      "afterSrc": "episodes/ep01_xseed4000/assets/images/scene_02_after.png",
+      "wipeStart": 0.18,
+      "wipeEnd": 0.48,
+      "hud": {
+        "eyebrow": "SEA BASE / 6 km",
+        "title": "MARITIME FOUNDATION",
+        "tone": "bright"
+      }
+    },
+    {
+      "id": "scene_03",
+      "type": "kenburns",
+      "durationSec": 15.5,
+      "durationInFrames": 465,
+      "src": "episodes/ep01_xseed4000/assets/images/scene_03_compare.png",
+      "scaleFrom": 1.0,
+      "scaleTo": 1.06,
+      "panX": -12,
+      "panY": -6,
+      "hud": {
+        "eyebrow": "VS MT. FUJI / +224 m",
+        "title": "SCALE COMPARISON",
+        "tone": "bright"
+      }
+    },
+    {
+      "id": "scene_04",
+      "type": "kenburns",
+      "durationSec": 15.0,
+      "durationInFrames": 450,
+      "src": "episodes/ep01_xseed4000/assets/images/scene_04_office.png",
+      "scaleFrom": 1.06,
+      "scaleTo": 1.01,
+      "panX": 10,
+      "panY": 4,
+      "hud": {
+        "eyebrow": "800 FLOORS",
+        "title": "CONCEPT c.1989–1995",
+        "tone": "dark"
+      }
+    },
+    {
+      "id": "scene_05",
+      "type": "kenburns",
+      "durationSec": 14.0,
+      "durationInFrames": 420,
+      "src": "episodes/ep01_xseed4000/assets/images/scene_05_dusk.png",
+      "scaleFrom": 1.0,
+      "scaleTo": 1.05,
+      "panX": 0,
+      "panY": -10,
+      "hud": {
+        "eyebrow": "500K–1M POP.",
+        "title": "EP. 01 — X-SEED 4000",
+        "tone": "dark"
+      }
+    }
+  ],
+  "audio": {
+    "bayWind": {
+      "durationInFrames": 360,
+      "durationSeconds": 12.0,
+      "path": "episodes/ep01_xseed4000/assets/sfx/bay_wind_sub.wav",
+      "startFrame": 0,
+      "status": "real",
+      "targetLufs": -22
+    },
+    "bgm": {
+      "durationSeconds": 90.0,
+      "path": "episodes/ep01_xseed4000/assets/bgm/bgm.wav",
+      "status": "placeholder",
+      "targetLufs": -16
+    },
+    "narrationEn": {
+      "durationSeconds": 90.0,
+      "path": "episodes/ep01_xseed4000/assets/audio/en/narration_en.wav",
+      "segments": [],
+      "status": "placeholder",
+      "targetLufs": -14
+    },
+    "narrationJa": {
+      "durationSeconds": 90.0,
+      "path": "episodes/ep01_xseed4000/assets/audio/ja/narration_ja.wav",
+      "segments": [],
+      "status": "placeholder",
+      "targetLufs": -14
+    }
+  },
   "assets": {
     "scene_01_base": {
       "durationSeconds": null,
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_01_base.png",
+      "status": "real"
+    },
+    "scene_01_reveal": {
+      "durationSeconds": 10.267,
+      "kind": "clip",
+      "path": "episodes/ep01_xseed4000/assets/clips/scene_01_reveal.mp4",
       "status": "real"
     },
     "scene_01a_tiltup": {
@@ -48,166 +227,5 @@
       "path": "episodes/ep01_xseed4000/assets/images/scene_05_dusk.png",
       "status": "real"
     }
-  },
-  "audio": {
-    "bayWind": {
-      "durationInFrames": 360,
-      "durationSeconds": 12.0,
-      "path": "episodes/ep01_xseed4000/assets/sfx/bay_wind_sub.wav",
-      "startFrame": 0,
-      "status": "real",
-      "targetLufs": -22
-    },
-    "bgm": {
-      "durationSeconds": 90.0,
-      "path": "episodes/ep01_xseed4000/assets/bgm/bgm.wav",
-      "status": "placeholder",
-      "targetLufs": -16
-    },
-    "ducking": {
-      "baseVolume": 0.85,
-      "duckedRatio": 0.38,
-      "rampSec": 0.18
-    },
-    "narrationEn": {
-      "durationSeconds": 90.0,
-      "path": "episodes/ep01_xseed4000/assets/audio/en/narration_en.wav",
-      "segments": [],
-      "status": "placeholder",
-      "targetLufs": -14
-    },
-    "narrationJa": {
-      "durationSeconds": 90.0,
-      "path": "episodes/ep01_xseed4000/assets/audio/ja/narration_ja.wav",
-      "segments": [],
-      "status": "placeholder",
-      "targetLufs": -14
-    }
-  },
-  "episode": "ep01_xseed4000",
-  "filmGrade": {
-    "brightness": 0.98,
-    "contrast": 1.05,
-    "grainOpacity": 0.04,
-    "saturate": 0.86,
-    "sepia": 0.08,
-    "vignetteStrength": 0.3
-  },
-  "fps": 30,
-  "grossFrames": 2760,
-  "grossSeconds": 92.0,
-  "height": 1080,
-  "netFrames": 2700,
-  "netSeconds": 90.0,
-  "scenes": [
-    {
-      "clips": [
-        {
-          "asset": "scene_01a_tiltup",
-          "durationInFrames": 360
-        },
-        {
-          "asset": "scene_01b_summit",
-          "crop": {
-            "note": "Shallow animated zoom 1.04->1.09, origin centre-bottom, slight rightward pan: pyramid base and Mt Fuji (left) stay in frame, no black edges. Full scale comparison is scene_03.",
-            "objectPosition": "62% 42%",
-            "scaleFrom": 1.04,
-            "scaleTo": 1.09,
-            "transformOrigin": "center bottom",
-            "translateXFromPercent": 0,
-            "translateXPercent": -0.9,
-            "translateXToPercent": -1.8,
-            "translateYFromPercent": 0,
-            "translateYPercent": 0,
-            "translateYToPercent": 0.5
-          },
-          "durationInFrames": 375
-        }
-      ],
-      "durationInFrames": 720,
-      "hud": {
-        "line1": "HEIGHT",
-        "line2": "4,000 m",
-        "plateOpacity": 0.78
-      },
-      "id": "scene_01",
-      "innerTransitionFrames": 15,
-      "kind": "videoClip"
-    },
-    {
-      "afterAsset": "scene_02_after",
-      "beforeAsset": "scene_02_before",
-      "durationInFrames": 540,
-      "hud": {
-        "line1": "SEA BASE",
-        "line2": "6 km",
-        "plateOpacity": 0.78
-      },
-      "id": "scene_02",
-      "kind": "beforeAfterWipe",
-      "wipeEnd": 0.55,
-      "wipeStart": 0.25
-    },
-    {
-      "asset": "scene_03_compare",
-      "durationInFrames": 540,
-      "hud": {
-        "line1": "VS MT. FUJI",
-        "line2": "+224 m",
-        "plateOpacity": 0.78
-      },
-      "id": "scene_03",
-      "kenBurns": {
-        "fromScale": 1.02,
-        "fromX": -14,
-        "fromY": 8,
-        "toScale": 1.05,
-        "toX": 14,
-        "toY": -8
-      },
-      "kind": "kenBurns"
-    },
-    {
-      "asset": "scene_04_office",
-      "durationInFrames": 480,
-      "hud": {
-        "line1": "800 FLOORS",
-        "line2": "CONCEPT c.1989–1995",
-        "plateOpacity": 0.55
-      },
-      "id": "scene_04",
-      "kenBurns": {
-        "fromScale": 1.02,
-        "fromX": 14,
-        "fromY": -6,
-        "toScale": 1.05,
-        "toX": -14,
-        "toY": 6
-      },
-      "kind": "kenBurns"
-    },
-    {
-      "asset": "scene_05_dusk",
-      "durationInFrames": 480,
-      "hud": {
-        "line1": "500K–1M",
-        "line2": "POP.",
-        "plateOpacity": 0.55
-      },
-      "id": "scene_05",
-      "kenBurns": {
-        "fromScale": 1.02,
-        "fromX": -10,
-        "fromY": 8,
-        "toScale": 1.05,
-        "toX": 10,
-        "toY": -8
-      },
-      "kind": "kenBurns"
-    }
-  ],
-  "series": "未完の巨大計画 AI復元",
-  "title": "X-Seed 4000",
-  "transitionFrames": 15,
-  "width": 1920
+  }
 }

@@ -27,20 +27,32 @@ export interface NarrationTrack extends AudioTrack {
   segments: SpeechSegment[];
 }
 
-export interface Ducking {
-  baseVolume: number;
-  /** Volume multiplier while narration speaks (0.38 ~= -8.5 dB). */
-  duckedRatio: number;
-  rampSec: number;
+/**
+ * BGM ducking under narration speech segments (prep silencedetect).
+ * `segments` = ja (default), `segmentsEn` = en. Empty segments or
+ * enabled=false -> constant bgmBaseGain.
+ */
+export interface AudioDucking {
+  enabled: boolean;
+  bgmBaseGain: number;
+  bgmDuckGain: number;
+  attackFrames: number;
+  releaseFrames: number;
+  segments: SpeechSegment[];
+  segmentsEn: SpeechSegment[];
 }
 
 export interface FilmGrade {
   contrast: number;
   saturate: number;
-  brightness: number;
-  sepia: number;
   vignetteStrength: number;
   grainOpacity: number;
+  /** HUD plate opacity for tone:"bright" scenes. */
+  hudPlateOpacityBright: number;
+  /** HUD plate opacity for tone:"dark" scenes. */
+  hudPlateOpacityDark: number;
+  brightness: number;
+  sepia: number;
 }
 
 export interface SfxTrack extends AudioTrack {
@@ -49,75 +61,65 @@ export interface SfxTrack extends AudioTrack {
 }
 
 export interface HudText {
-  line1: string;
-  line2: string;
-  /** HUD plate background opacity (0-1). Bright-sky scenes use ~0.78,
-   * dark scenes ~0.55. Defaults to 0.75 in UniversalHUD. */
-  plateOpacity?: number;
-}
-
-export interface CropParams {
-  /** Static scale (legacy). Ignored when scaleFrom/scaleTo are set. */
-  scale?: number;
-  /** Animated shallow zoom over the clip duration. */
-  scaleFrom?: number;
-  scaleTo?: number;
-  transformOrigin?: string;
-  objectPosition: string;
-  translateXPercent: number;
-  translateYPercent: number;
-  /** Pan endpoints (percent); fall back to translateX/YPercent. */
-  translateXFromPercent?: number;
-  translateXToPercent?: number;
-  translateYFromPercent?: number;
-  translateYToPercent?: number;
-  note?: string;
+  /** Small upper line, e.g. "HEIGHT / 4,000 m". */
+  eyebrow: string;
+  /** Large lower line, e.g. "TOKYO BAY CONCEPT". */
+  title: string;
+  /** Selects HUD plate opacity (bright sky vs dark scene). */
+  tone: "bright" | "dark";
 }
 
 export interface ClipRef {
+  /** Canonical asset stem, for status lookup in timeline.assets. */
   asset: string;
+  /** staticFile path under public/. */
+  src: string;
+  startFromSec: number;
+  durationSec: number;
   durationInFrames: number;
-  crop?: CropParams;
-}
-
-export interface KenBurnsParams {
-  fromScale: number;
-  toScale: number;
-  fromX: number;
-  toX: number;
-  fromY: number;
-  toY: number;
+  playbackRate: number;
+  scaleFrom: number;
+  scaleTo: number;
+  /** CSS transform-origin, e.g. "50% 85%" keeps the pyramid base in frame. */
+  origin: string;
 }
 
 interface SceneBase {
   id: string;
+  durationSec: number;
   durationInFrames: number;
   hud: HudText;
 }
 
-export interface VideoClipSceneData extends SceneBase {
-  kind: "videoClip";
+export interface VideoSequenceSceneData extends SceneBase {
+  type: "video_sequence";
   clips: ClipRef[];
-  innerTransitionFrames: number;
+  clipCrossfadeFrames: number;
+  ambientSfx?: string;
 }
 
-export interface BeforeAfterSceneData extends SceneBase {
-  kind: "beforeAfterWipe";
-  beforeAsset: string;
-  afterAsset: string;
+export interface WipeSceneData extends SceneBase {
+  type: "wipe";
+  beforeSrc: string;
+  afterSrc: string;
   wipeStart: number;
   wipeEnd: number;
 }
 
 export interface KenBurnsSceneData extends SceneBase {
-  kind: "kenBurns";
-  asset: string;
-  kenBurns: KenBurnsParams;
+  type: "kenburns";
+  src: string;
+  scaleFrom: number;
+  scaleTo: number;
+  /** Total pan displacement in px over the scene (centred: -pan/2 -> +pan/2,
+   * clamped to the overscan margin so no black edges appear). */
+  panX: number;
+  panY: number;
 }
 
 export type SceneData =
-  | VideoClipSceneData
-  | BeforeAfterSceneData
+  | VideoSequenceSceneData
+  | WipeSceneData
   | KenBurnsSceneData;
 
 export interface Timeline {
@@ -132,14 +134,14 @@ export interface Timeline {
   netFrames: number;
   grossSeconds: number;
   netSeconds: number;
-  scenes: SceneData[];
+  audioDucking: AudioDucking;
   filmGrade: FilmGrade;
+  scenes: SceneData[];
   audio: {
     narrationJa: NarrationTrack;
     narrationEn: NarrationTrack;
     bgm: BgmTrack;
     bayWind: SfxTrack;
-    ducking: Ducking;
   };
   assets: Record<string, AssetRef>;
 }

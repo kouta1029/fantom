@@ -20,9 +20,12 @@ Normalisation:
              length unchanged), sfx -22 LUFS, 48 kHz stereo WAV
              (two-pass loudnorm). Real narration also gets speech
              segments [{startSec, endSec}] via silencedetect
-             (noise=-35dB, d=0.35) written to timeline.json for BGM
-             ducking; placeholder narration gets segments: [] (ducking
-             disabled).
+             (noise=-35dB, d=0.35) written to timeline.json
+             (audioDucking.segments / segmentsEn) for BGM ducking;
+             placeholder narration gets segments: [] (ducking disabled).
+             All other timeline schema fields (audioDucking gains,
+             filmGrade, hud eyebrow/title/tone, scene structure) are
+             preserved untouched on re-run.
 
 Raw files may keep their generator filenames: ASSET_ALIASES maps them to
 canonical stems (exact stem for images, filename prefix for clips, which
@@ -61,7 +64,12 @@ IMAGES = [
     "scene_05_dusk",
 ]
 # clip stem -> target duration in seconds (matches timeline allocation)
-CLIPS = {"scene_01a_tiltup": 12.0, "scene_01b_summit": 12.5}
+CLIPS = {
+    # 308f @30fps: scene_01 frame reconciliation (308+315+307-2*15=900f)
+    "scene_01_reveal": 308 / FPS,
+    "scene_01a_tiltup": 12.0,
+    "scene_01b_summit": 12.5,
+}
 
 # canonical stem -> raw filename aliases (exact stem, or prefix if it ends
 # with "_"). Canonical-stem files take precedence. Uploaded 2026-12-19.
@@ -79,6 +87,8 @@ ASSET_ALIASES = {
     # dusk pyramid over bay
     "scene_05_dusk": ["Gemini_Generated_Image_1a49925767f14b4c"],
     # prefixes: uploaded names contain an ellipsis character mid-name
+    # aerial reveal of the pyramid (uploaded 2026-12-19, prefix match)
+    "scene_01_reveal": ["Aerial_view_"],
     "scene_01a_tiltup": ["Ferry_"],
     "scene_01b_summit": ["Helicopter_"],
 }
@@ -91,6 +101,7 @@ PALETTES = {
     "scene_03_compare": ("0x1d3557", "0x8ecae6"),
     "scene_04_office": ("0x33261a", "0xb08968"),
     "scene_05_dusk": ("0x2b1055", "0xd86a3d"),
+    "scene_01_reveal": ("0x14324f", "0x9fc6e8"),
     "scene_01a_tiltup": ("0x0d2b45", "0x5b8fb9"),
     "scene_01b_summit": ("0x1a3a5c", "0xe8c98a"),
 }
@@ -494,9 +505,15 @@ def main() -> int:
         else:
             placeholder_image(stem, dest)
             status, note = "placeholder", "raw missing; placeholder generated"
-        timeline["assets"][stem].update(
-            status=status, durationSeconds=probe_duration(dest)
-        )
+        timeline["assets"].setdefault(
+            stem,
+            {
+                "path": f"episodes/{ep}/assets/images/{stem}.png",
+                "kind": "image",
+                "status": status,
+                "durationSeconds": None,
+            },
+        ).update(status=status, durationSeconds=probe_duration(dest))
         record(stem, status, note, dest)
 
     # ---- clips ----------------------------------------------------------
@@ -520,16 +537,22 @@ def main() -> int:
                 f"converted from raw/clips/{src.name} "
                 f"({info.get('width')}x{info.get('height')} "
                 f"{info.get('fps')}fps {src_dur}s -> {WIDTH}x{HEIGHT} "
-                f"{FPS}fps silent, {fit} to {seconds}s{upscale})"
+                f"{FPS}fps silent, {fit} to {seconds:.3f}s{upscale})"
             )
         elif dest.exists():
             status, note = "placeholder", "raw missing; existing placeholder kept"
         else:
             placeholder_clip(stem, seconds, dest)
             status, note = "placeholder", "raw missing; placeholder generated"
-        timeline["assets"][stem].update(
-            status=status, durationSeconds=probe_duration(dest)
-        )
+        timeline["assets"].setdefault(
+            stem,
+            {
+                "path": f"episodes/{ep}/assets/clips/{stem}.mp4",
+                "kind": "clip",
+                "status": status,
+                "durationSeconds": None,
+            },
+        ).update(status=status, durationSeconds=probe_duration(dest))
         record(stem, status, note, dest)
 
     # ---- audio ----------------------------------------------------------
@@ -629,6 +652,13 @@ def main() -> int:
             status=status, durationSeconds=probe_duration(wind_dest)
         )
         record("bay_wind_sub", status, note, wind_dest)
+
+    # Ducking segments live at top level (audioDucking) in the current
+    # schema; ja is the default, en kept alongside. Placeholder
+    # narration -> [] -> ducking disabled in Documentary.tsx.
+    ducking = timeline.setdefault("audioDucking", {})
+    ducking["segments"] = timeline["audio"]["narrationJa"].get("segments", [])
+    ducking["segmentsEn"] = timeline["audio"]["narrationEn"].get("segments", [])
 
     # ---- write timeline + report ---------------------------------------
     timeline_path.write_text(
