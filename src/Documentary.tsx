@@ -36,7 +36,7 @@ const SceneLayer: React.FC<{scene: SceneData}> = ({scene}) => {
 };
 
 /**
- * 『X-Seed 4000』intro: 5 scenes (900/525/465/450/420f), gross 2760f,
+ * 『X-Seed 4000』intro: 5 scenes (870/525/495/450/420f), gross 2760f,
  * 4 x 15f fade overlaps, net 2700f = 90.00s @ 30fps. All timing/HUD/
  * audio data is JSON-driven (src/data/timeline.json, refreshed by
  * scripts/prep_assets.py).
@@ -123,8 +123,10 @@ export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
           durationInFrames={scene01.durationInFrames}
           layout="none"
         >
-          {/* 12s bay-wind file looped under the 30s scene_01, faded in
-              over 30f and out over the last 75f (into the scene fade). */}
+          {/* 12s bay-wind file looped under the 29s scene_01, faded in
+              over 30f and out over the last 75f (into the scene fade).
+              Narration ends ~23.6s, so the sea-wind contour rises
+              0.85 -> 1.15 across 19-28.5s to carry the visual tail. */}
           <Audio
             src={staticFile(ambientSfx)}
             loop
@@ -134,7 +136,11 @@ export const Documentary: React.FC<DocumentaryProps> = ({language}) => {
                 1,
                 Math.max(0, (scene01.durationInFrames - frame) / 75),
               );
-              return 0.85 * Math.min(fadeIn, fadeOut);
+              const sec = frame / timeline.fps;
+              const rise =
+                0.85 +
+                0.3 * Math.min(1, Math.max(0, (sec - 19) / (28.5 - 19)));
+              return rise * Math.min(fadeIn, fadeOut);
             }}
           />
         </Sequence>

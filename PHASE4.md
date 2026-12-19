@@ -169,7 +169,7 @@ HUDプレートは `rgba(8,12,18,opacity)`＋backdrop blur(8px)。濃度は
 ## 既定値・注意
 
 - 調整値はすべて `src/data/timeline.json`：HUD eyebrow/title/tone、
-  クリップ別 scaleFrom/scaleTo/origin（summit 1.05→1.09・origin 50% 85%
+  クリップ別 scaleFrom/scaleTo/origin（summit 1.05→1.13・origin 50% 85%
   で基部を画内に残す）、Ken Burns（S3 1.0→1.06 pan -12/-6、S4 1.06→1.01
   ズームアウト pan 10/4、S5 1.0→1.05 pan 0/-10。panは総移動量で
   -pan/2→+pan/2、scale 1.0付近では黒縁防止のためオーバースキャン余白へ
@@ -182,3 +182,19 @@ HUDプレートは `rgba(8,12,18,opacity)`＋backdrop blur(8px)。濃度は
   segments が空ならダッキング無効
 - 全体色調補正はシーンレイヤーのみに適用し、HUDはグレード外（分離）
 - Remotion のライセンス条件（チーム規模等）は公式ドキュメントを確認すること
+
+## 2026-12-20 耳チェック修正
+
+- 尺再配分: scene_01 900f→870f（29.0s、summit 307f→277f）、
+  scene_03 465f→495f（16.5s）。総和2,760f・正味2,700fは不変。
+  ネット開始 0/28.5/45.5/61.5/76.0s。ナレーションオフセットは
+  2.5/29.5/46.5/62.3/77.0sで、scene_03末文は約59.8sに終わり、
+  61.0sの遷移フェードまで約1.2sの無音が入る。
+- 「海上」の聞こえ方: 読み自体は「カイジョオ」で正しく、ひらがな
+  表記でもaudio_queryが同一のため、scene_02冒頭を「海の上の基部」、
+  scene_05冒頭を「うみのうえに抱く」に言い換えてVOICEVOX再生成
+  （青山龍星 style13、話速0.95等は従来どおり。旧wavは
+  your_files/fantom_narration/v2/*.wav.bak に保管）。
+- scene_01後半（ナレーション終了後の見せ場）: summitズーム
+  1.05→1.13に強化、海風SEは19〜28.5sで音量0.85→1.15へ
+  緩やかに上昇（Documentary.tsx）。

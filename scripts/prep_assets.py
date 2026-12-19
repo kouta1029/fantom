@@ -115,9 +115,11 @@ PALETTES = {
 # VOICEVOX 青山龍星, supplied 2026-12-19). Start offsets (seconds) align each
 # scene's narration to the 90s timeline: scene01 starts at 2.5s (after the
 # reveal establishes), later scenes just after their visual transition;
-# scene05 ends at ~89.12s. Scene durations 21.094/12.441/13.371/13.913/
-# 12.121s, so no two scenes overlap at these offsets.
-NARRATION_JA_SCENE_OFFSETS_SEC = [2.5, 30.5, 47.5, 62.3, 77.0]
+# scene05 ends at ~89.24s. Scene durations 21.094/12.633/13.371/13.913/
+# 12.239s, so no two scenes overlap at these offsets. (2026-12-20: 1.0s
+# reallocated scene_01->scene_03, net scene starts 0/28.5/45.5/61.5/76.0;
+# scene03 narration ends ~59.87s, ~1.1s before the 61.0s transition fade.)
+NARRATION_JA_SCENE_OFFSETS_SEC = [2.5, 29.5, 46.5, 62.3, 77.0]
 NARRATION_JA_SCENE_STEMS = [f"scene_0{i}" for i in range(1, 6)]
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}

@@ -62,48 +62,48 @@
         "endSec": 23.511
       },
       {
-        "startSec": 30.572,
-        "endSec": 33.066
+        "startSec": 29.573,
+        "endSec": 32.258
       },
       {
-        "startSec": 33.419,
-        "endSec": 35.716
+        "startSec": 32.611,
+        "endSec": 34.907
       },
       {
-        "startSec": 36.279,
-        "endSec": 37.021
+        "startSec": 35.471,
+        "endSec": 36.213
       },
       {
-        "startSec": 37.444,
-        "endSec": 38.957
+        "startSec": 36.636,
+        "endSec": 38.149
       },
       {
-        "startSec": 39.569,
-        "endSec": 42.826
+        "startSec": 38.761,
+        "endSec": 42.018
       },
       {
-        "startSec": 47.587,
-        "endSec": 48.5
+        "startSec": 46.587,
+        "endSec": 47.5
       },
       {
-        "startSec": 48.908,
-        "endSec": 51.41
+        "startSec": 47.908,
+        "endSec": 50.41
       },
       {
-        "startSec": 52.036,
-        "endSec": 53.364
+        "startSec": 51.036,
+        "endSec": 52.364
       },
       {
-        "startSec": 53.745,
-        "endSec": 55.669
+        "startSec": 52.745,
+        "endSec": 54.666
       },
       {
-        "startSec": 56.267,
-        "endSec": 57.571
+        "startSec": 55.267,
+        "endSec": 56.571
       },
       {
-        "startSec": 58.193,
-        "endSec": 60.815
+        "startSec": 57.193,
+        "endSec": 59.815
       },
       {
         "startSec": 62.376,
@@ -123,31 +123,31 @@
       },
       {
         "startSec": 74.459,
-        "endSec": 76.154
+        "endSec": 76.118
       },
       {
         "startSec": 77.088,
-        "endSec": 79.3
+        "endSec": 79.299
       },
       {
-        "startSec": 79.722,
-        "endSec": 80.815
+        "startSec": 79.724,
+        "endSec": 80.925
       },
       {
-        "startSec": 81.468,
-        "endSec": 83.274
+        "startSec": 81.585,
+        "endSec": 83.391
       },
       {
-        "startSec": 83.741,
-        "endSec": 85.136
+        "startSec": 83.858,
+        "endSec": 85.254
       },
       {
-        "startSec": 85.772,
-        "endSec": 87.203
+        "startSec": 85.89,
+        "endSec": 87.321
       },
       {
-        "startSec": 87.62,
-        "endSec": 89.042
+        "startSec": 87.737,
+        "endSec": 89.159
       }
     ],
     "segmentsEn": []
@@ -166,8 +166,8 @@
     {
       "id": "scene_01",
       "type": "video_sequence",
-      "durationSec": 30.0,
-      "durationInFrames": 900,
+      "durationSec": 29.0,
+      "durationInFrames": 870,
       "hud": {
         "eyebrow": "HEIGHT / 4,000 m",
         "title": "TOKYO BAY CONCEPT",
@@ -200,11 +200,11 @@
           "asset": "scene_01b_summit",
           "src": "episodes/ep01_xseed4000/assets/clips/scene_01b_summit.mp4",
           "startFromSec": 0.0,
-          "durationSec": 10.233,
-          "durationInFrames": 307,
+          "durationSec": 9.233,
+          "durationInFrames": 277,
           "playbackRate": 1.0,
           "scaleFrom": 1.05,
-          "scaleTo": 1.09,
+          "scaleTo": 1.13,
           "origin": "50% 85%"
         }
       ],
@@ -229,8 +229,8 @@
     {
       "id": "scene_03",
       "type": "kenburns",
-      "durationSec": 15.5,
-      "durationInFrames": 465,
+      "durationSec": 16.5,
+      "durationInFrames": 495,
       "src": "episodes/ep01_xseed4000/assets/images/scene_03_compare.png",
       "scaleFrom": 1.0,
       "scaleTo": 1.06,
@@ -346,48 +346,48 @@
           "endSec": 23.511
         },
         {
-          "startSec": 30.572,
-          "endSec": 33.066
+          "startSec": 29.573,
+          "endSec": 32.258
         },
         {
-          "startSec": 33.419,
-          "endSec": 35.716
+          "startSec": 32.611,
+          "endSec": 34.907
         },
         {
-          "startSec": 36.279,
-          "endSec": 37.021
+          "startSec": 35.471,
+          "endSec": 36.213
         },
         {
-          "startSec": 37.444,
-          "endSec": 38.957
+          "startSec": 36.636,
+          "endSec": 38.149
         },
         {
-          "startSec": 39.569,
-          "endSec": 42.826
+          "startSec": 38.761,
+          "endSec": 42.018
         },
         {
-          "startSec": 47.587,
-          "endSec": 48.5
+          "startSec": 46.587,
+          "endSec": 47.5
         },
         {
-          "startSec": 48.908,
-          "endSec": 51.41
+          "startSec": 47.908,
+          "endSec": 50.41
         },
         {
-          "startSec": 52.036,
-          "endSec": 53.364
+          "startSec": 51.036,
+          "endSec": 52.364
         },
         {
-          "startSec": 53.745,
-          "endSec": 55.669
+          "startSec": 52.745,
+          "endSec": 54.666
         },
         {
-          "startSec": 56.267,
-          "endSec": 57.571
+          "startSec": 55.267,
+          "endSec": 56.571
         },
         {
-          "startSec": 58.193,
-          "endSec": 60.815
+          "startSec": 57.193,
+          "endSec": 59.815
         },
         {
           "startSec": 62.376,
@@ -407,31 +407,31 @@
         },
         {
           "startSec": 74.459,
-          "endSec": 76.154
+          "endSec": 76.118
         },
         {
           "startSec": 77.088,
-          "endSec": 79.3
+          "endSec": 79.299
         },
         {
-          "startSec": 79.722,
-          "endSec": 80.815
+          "startSec": 79.724,
+          "endSec": 80.925
         },
         {
-          "startSec": 81.468,
-          "endSec": 83.274
+          "startSec": 81.585,
+          "endSec": 83.391
         },
         {
-          "startSec": 83.741,
-          "endSec": 85.136
+          "startSec": 83.858,
+          "endSec": 85.254
         },
         {
-          "startSec": 85.772,
-          "endSec": 87.203
+          "startSec": 85.89,
+          "endSec": 87.321
         },
         {
-          "startSec": 87.62,
-          "endSec": 89.042
+          "startSec": 87.737,
+          "endSec": 89.159
         }
       ],
       "status": "real",
