@@ -1,0 +1,39 @@
+{
+  "name": "fantom",
+  "version": "1.0.0",
+  "description": "未完の巨大計画 AI復元 — Remotion + FFmpeg documentary pipeline (Phase 4)",
+  "repository": {},
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/media": "4.0.550",
+    "@remotion/transitions": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.550",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "eslint": "10.15.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "build": "remotion bundle src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "prep": "python3 scripts/prep_assets.py --ep ep01_xseed4000",
+    "render:intro": "remotion render src/index.ts Ep01XSeed4000Intro out/ep01_intro_90s.mp4",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc --noEmit"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "assets": {
+    "scene_01_base": {
+      "durationSeconds": null,
+      "kind": "image",
+      "path": "episodes/ep01_xseed4000/assets/images/scene_01_base.png",
+      "status": "placeholder"
+    },
+    "scene_01a_tiltup": {
+      "durationSeconds": 12.0,
+      "kind": "clip",
+      "path": "episodes/ep01_xseed4000/assets/clips/scene_01a_tiltup.mp4",
+      "status": "placeholder"
+    },
+    "scene_01b_summit": {
+      "durationSeconds": 12.5,
+      "kind": "clip",
+      "path": "episodes/ep01_xseed4000/assets/clips/scene_01b_summit.mp4",
+      "status": "placeholder"
+    },
+    "scene_02_after": {
+      "durationSeconds": null,
+      "kind": "image",
+      "path": "episodes/ep01_xseed4000/assets/images/scene_02_after.png",
+      "status": "placeholder"
+    },
+    "scene_02_before": {
+      "durationSeconds": null,
+      "kind": "image",
+      "path": "episodes/ep01_xseed4000/assets/images/scene_02_before.png",
+      "status": "placeholder"
+    },
+    "scene_03_compare": {
+      "durationSeconds": null,
+      "kind": "image",
+      "path": "episodes/ep01_xseed4000/assets/images/scene_03_compare.png",
+      "status": "placeholder"
+    },
+    "scene_04_office": {
+      "durationSeconds": null,
+      "kind": "image",
+      "path": "episodes/ep01_xseed4000/assets/images/scene_04_office.png",
+      "status": "placeholder"
+    },
+    "scene_05_dusk": {
+      "durationSeconds": null,
+      "kind": "image",
+      "path": "episodes/ep01_xseed4000/assets/images/scene_05_dusk.png",
+      "status": "placeholder"
+    }
+  },
+  "audio": {
+    "bayWind": {
+      "durationInFrames": 360,
+      "durationSeconds": 12.0,
+      "path": "episodes/ep01_xseed4000/assets/sfx/bay_wind_sub.wav",
+      "startFrame": 0,
+      "status": "placeholder",
+      "targetLufs": -22
+    },
+    "bgm": {
+      "duckRampFrames": 18,
+      "duckedVolume": 0.32,
+      "durationSeconds": 90.0,
+      "fullVolume": 0.85,
+      "path": "episodes/ep01_xseed4000/assets/bgm/bgm.wav",
+      "status": "placeholder",
+      "targetLufs": -16
+    },
+    "narrationEn": {
+      "durationSeconds": 90.0,
+      "path": "episodes/ep01_xseed4000/assets/audio/en/narration_en.wav",
+      "status": "placeholder",
+      "targetLufs": -14
+    },
+    "narrationJa": {
+      "durationSeconds": 90.0,
+      "path": "episodes/ep01_xseed4000/assets/audio/ja/narration_ja.wav",
+      "status": "placeholder",
+      "targetLufs": -14
+    }
+  },
+  "episode": "ep01_xseed4000",
+  "fps": 30,
+  "grossFrames": 2760,
+  "grossSeconds": 92.0,
+  "height": 1080,
+  "narrationSegments": [
+    {
+      "endFrame": 660,
+      "id": "n1",
+      "startFrame": 30
+    },
+    {
+      "endFrame": 1200,
+      "id": "n2",
+      "startFrame": 735
+    },
+    {
+      "endFrame": 1725,
+      "id": "n3",
+      "startFrame": 1260
+    },
+    {
+      "endFrame": 2190,
+      "id": "n4",
+      "startFrame": 1785
+    },
+    {
+      "endFrame": 2670,
+      "id": "n5",
+      "startFrame": 2250
+    }
+  ],
+  "netFrames": 2700,
+  "netSeconds": 90.0,
+  "scenes": [
+    {
+      "clips": [
+        {
+          "asset": "scene_01a_tiltup",
+          "durationInFrames": 360
+        },
+        {
+          "asset": "scene_01b_summit",
+          "crop": {
+            "note": "Helicopter/summit clip cropped toward the X-Seed 4000 subject (right-of-centre, upper third). Tune after real footage lands.",
+            "objectPosition": "68% 38%",
+            "scale": 1.18,
+            "translateXPercent": -4,
+            "translateYPercent": 2
+          },
+          "durationInFrames": 375
+        }
+      ],
+      "durationInFrames": 720,
+      "hud": {
+        "line1": "TOKYO BAY, JAPAN",
+        "line2": "4,000 M — UNBUILT"
+      },
+      "id": "scene_01",
+      "innerTransitionFrames": 15,
+      "kind": "videoClip"
+    },
+    {
+      "afterAsset": "scene_02_after",
+      "beforeAsset": "scene_02_before",
+      "durationInFrames": 540,
+      "hud": {
+        "line1": "X-SEED 4000",
+        "line2": "800 FLOORS / 6,000,000 RESIDENTS"
+      },
+      "id": "scene_02",
+      "kind": "beforeAfterWipe",
+      "wipeEnd": 0.55,
+      "wipeStart": 0.25
+    },
+    {
+      "asset": "scene_03_compare",
+      "durationInFrames": 540,
+      "hud": {
+        "line1": "SCALE COMPARISON",
+        "line2": "MT. FUJI 3,776 M"
+      },
+      "id": "scene_03",
+      "kenBurns": {
+        "fromScale": 1.08,
+        "fromX": -18,
+        "fromY": 10,
+        "toScale": 1.18,
+        "toX": 18,
+        "toY": -10
+      },
+      "kind": "kenBurns"
+    },
+    {
+      "asset": "scene_04_office",
+      "durationInFrames": 480,
+      "hud": {
+        "line1": "TAISEI CORPORATION",
+        "line2": "PROPOSED 1995"
+      },
+      "id": "scene_04",
+      "kenBurns": {
+        "fromScale": 1.16,
+        "fromX": 16,
+        "fromY": -8,
+        "toScale": 1.08,
+        "toX": -16,
+        "toY": 8
+      },
+      "kind": "kenBurns"
+    },
+    {
+      "asset": "scene_05_dusk",
+      "durationInFrames": 480,
+      "hud": {
+        "line1": "THE UNFINISHED FUTURE",
+        "line2": "4,000 M ABOVE THE BAY"
+      },
+      "id": "scene_05",
+      "kenBurns": {
+        "fromScale": 1.08,
+        "fromX": 0,
+        "fromY": 14,
+        "toScale": 1.2,
+        "toX": 0,
+        "toY": -14
+      },
+      "kind": "kenBurns"
+    }
+  ],
+  "series": "未完の巨大計画 AI復元",
+  "title": "X-Seed 4000",
+  "transitionFrames": 15,
+  "width": 1920
+}

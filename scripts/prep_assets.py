@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+"""Phase 4 asset preparation for the fantom documentary pipeline.
+
+Usage:
+    python3 scripts/prep_assets.py --ep ep01_xseed4000
+
+Reads raw assets from  episodes/<ep>/raw/{images,clips,audio/ja,audio/en,bgm,sfx}
+Writes normalised assets to public/episodes/<ep>/assets/{...} and refreshes
+src/data/timeline.json with ffprobe-measured durations + asset status.
+
+Normalisation:
+  - images : 1920x1080 PNG (scale to cover + centre crop)
+  - clips  : 1920x1080, 30fps, silent MP4 (H.264). The bay-wind SE
+             (bay_wind_sub.wav) is extracted from scene_01a_tiltup's audio.
+  - audio  : loudnorm to ja/en narration -14 LUFS, bgm -16 LUFS,
+             sfx -22 LUFS, 48 kHz stereo WAV (two-pass loudnorm).
+
+Missing raw assets get clearly labelled placeholders (gradient/label images,
+moving-gradient clips, ambient placeholder audio) so Remotion Studio never
+crashes. A report is written to episodes/<ep>/ASSET_REPORT.md.
+Idempotent: an existing public asset is never overwritten by a placeholder;
+dropping a real file into raw/ and re-running replaces the placeholder.
+
+Stdlib + ffmpeg/ffprobe subprocess only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WIDTH, HEIGHT, FPS = 1920, 1080, 30
+
+IMAGES = [
+    "scene_01_base",
+    "scene_02_before",
+    "scene_02_after",
+    "scene_03_compare",
+    "scene_04_office",
+    "scene_05_dusk",
+]
+# clip stem -> placeholder duration in seconds (matches timeline allocation)
+CLIPS = {"scene_01a_tiltup": 12.0, "scene_01b_summit": 12.5}
+
+# distinct placeholder palettes per asset (c0, c1)
+PALETTES = {
+    "scene_01_base": ("0x10263f", "0x3d6e8f"),
+    "scene_02_before": ("0x2b2f36", "0x6b7280"),
+    "scene_02_after": ("0x123a5c", "0xd8a24a"),
+    "scene_03_compare": ("0x1d3557", "0x8ecae6"),
+    "scene_04_office": ("0x33261a", "0xb08968"),
+    "scene_05_dusk": ("0x2b1055", "0xd86a3d"),
+    "scene_01a_tiltup": ("0x0d2b45", "0x5b8fb9"),
+    "scene_01b_summit": ("0x1a3a5c", "0xe8c98a"),
+}
+
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
+CLIP_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
+AUDIO_EXTS = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus"}
+
+
+def run(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess:
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if check and proc.returncode != 0:
+        raise RuntimeError(
+            f"command failed ({proc.returncode}): {' '.join(cmd)}\n{proc.stderr[-2000:]}"
+        )
+    return proc
+
+
+def ffmpeg(args: list[str]) -> None:
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args])
+
+
+def probe_duration(path: Path) -> float | None:
+    proc = run(
+        [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "json", str(path),
+        ],
+        check=False,
+    )
+    if proc.returncode != 0:
+        return None
+    try:
+        return round(float(json.loads(proc.stdout)["format"]["duration"]), 3)
+    except (KeyError, ValueError, json.JSONDecodeError):
+        return None
+
+
+def probe_has_audio(path: Path) -> bool:
+    proc = run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "a",
+            "-show_entries", "stream=index", "-of", "csv=p=0", str(path),
+        ],
+        check=False,
+    )
+    return bool(proc.stdout.strip())
+
+
+def find_raw(directory: Path, stem: str, exts: set[str]) -> Path | None:
+    if not directory.is_dir():
+        return None
+    for p in sorted(directory.iterdir()):
+        if p.is_file() and p.stem == stem and p.suffix.lower() in exts:
+            return p
+    return None
+
+
+def find_any_raw(directory: Path, exts: set[str]) -> Path | None:
+    if not directory.is_dir():
+        return None
+    for p in sorted(directory.iterdir()):
+        if p.is_file() and p.suffix.lower() in exts:
+            return p
+    return None
+
+
+def find_font() -> str | None:
+    for cand in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+    ):
+        if Path(cand).exists():
+            return cand
+    return None
+
+
+FONT = find_font()
+
+
+def drawtext(text: str, size: int, y: str) -> str:
+    esc = text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+    font = f"fontfile={FONT}:" if FONT else ""
+    return (
+        f"drawtext={font}text='{esc}':fontsize={size}:fontcolor=white:"
+        f"x=(w-text_w)/2:y={y}:shadowcolor=black@0.7:shadowx=3:shadowy=3"
+    )
+
+
+def placeholder_image(stem: str, dest: Path) -> None:
+    c0, c1 = PALETTES.get(stem, ("0x16283f", "0x7d5a2e"))
+    vf = ",".join(
+        [
+            drawtext("PLACEHOLDER", 92, "(h/2)-110"),
+            drawtext(stem, 56, "(h/2)+10"),
+            drawtext("X-SEED 4000 / EP01 INTRO", 36, "(h/2)+110"),
+        ]
+    )
+    ffmpeg(
+        [
+            "-f", "lavfi",
+            "-i", f"gradients=s={WIDTH}x{HEIGHT}:c0={c0}:c1={c1}:d=1:r=1",
+            "-vf", vf, "-frames:v", "1", str(dest),
+        ]
+    )
+
+
+def placeholder_clip(stem: str, seconds: float, dest: Path) -> None:
+    c0, c1 = PALETTES.get(stem, ("0x16283f", "0x7d5a2e"))
+    vf = ",".join(
+        [
+            drawtext("PLACEHOLDER CLIP", 84, "(h/2)-100"),
+            drawtext(stem, 52, "(h/2)+10"),
+        ]
+    )
+    ffmpeg(
+        [
+            "-f", "lavfi",
+            "-i",
+            f"gradients=s={WIDTH}x{HEIGHT}:c0={c0}:c1={c1}:d={seconds}:r={FPS}:speed=0.012",
+            "-vf", vf, "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-crf", "20", "-preset", "medium", str(dest),
+        ]
+    )
+
+
+def convert_image(src: Path, dest: Path) -> None:
+    ffmpeg(
+        [
+            "-i", str(src),
+            "-vf",
+            f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
+            f"crop={WIDTH}:{HEIGHT}",
+            "-frames:v", "1", str(dest),
+        ]
+    )
+
+
+def convert_clip(src: Path, dest: Path) -> None:
+    ffmpeg(
+        [
+            "-i", str(src),
+            "-vf",
+            f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
+            f"crop={WIDTH}:{HEIGHT},fps={FPS}",
+            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-crf", "18", "-preset", "medium", str(dest),
+        ]
+    )
+
+
+def loudnorm(src: Path, dest: Path, target_lufs: float) -> dict:
+    """Two-pass loudnorm to target LUFS, 48 kHz stereo WAV. Returns measured."""
+    base = f"loudnorm=I={target_lufs}:TP=-1.5:LRA=11"
+    first = run(
+        [
+            "ffmpeg", "-hide_banner", "-i", str(src),
+            "-af", f"{base}:print_format=json", "-f", "null", "-",
+        ],
+        check=False,
+    )
+    measured: dict = {}
+    m = re.search(r"\{\s*\"input_i\".*?\}", first.stderr, re.S)
+    if m:
+        try:
+            measured = json.loads(m.group(0))
+        except json.JSONDecodeError:
+            measured = {}
+    if measured and float(measured.get("input_i", "-inf")) > -70:
+        filt = (
+            f"{base}:measured_I={measured['input_i']}"
+            f":measured_TP={measured['input_tp']}"
+            f":measured_LRA={measured['input_lra']}"
+            f":measured_thresh={measured['input_thresh']}"
+            f":offset={measured['target_offset']}:linear=true"
+        )
+    else:
+        filt = base  # silent/near-silent source: single pass
+    ffmpeg(
+        [
+            "-i", str(src), "-af", filt, "-ar", "48000", "-ac", "2",
+            "-c:a", "pcm_s16le", str(dest),
+        ]
+    )
+    return measured
+
+
+def placeholder_audio(kind: str, dest_wav: Path, tmp: Path) -> None:
+    """Generate an ambient placeholder source wav (pre-normalisation)."""
+    src = tmp / f"ph_{kind}.wav"
+    if kind == "narration":
+        # soft speech-band tone with slow tremolo, 90s — clearly a stand-in
+        ffmpeg(
+            [
+                "-f", "lavfi", "-i", "sine=frequency=180:sample_rate=48000",
+                "-f", "lavfi", "-i", "sine=frequency=270:sample_rate=48000",
+                "-filter_complex",
+                "[0][1]amix=inputs=2,tremolo=f=2.2:d=0.7,volume=0.25",
+                "-t", "90", "-ar", "48000", "-ac", "2", str(src),
+            ]
+        )
+    elif kind == "bgm":
+        # low pad chord (A2/E3/A3), 90s
+        ffmpeg(
+            [
+                "-f", "lavfi", "-i", "sine=frequency=110:sample_rate=48000",
+                "-f", "lavfi", "-i", "sine=frequency=164.81:sample_rate=48000",
+                "-f", "lavfi", "-i", "sine=frequency=220:sample_rate=48000",
+                "-filter_complex",
+                "[0][1][2]amix=inputs=3,tremolo=f=0.15:d=0.4,volume=0.3",
+                "-t", "90", "-ar", "48000", "-ac", "2", str(src),
+            ]
+        )
+    elif kind == "wind":
+        # filtered pink noise = bay wind stand-in, 12s with fades
+        ffmpeg(
+            [
+                "-f", "lavfi",
+                "-i", "anoisesrc=color=pink:sample_rate=48000:amplitude=0.5",
+                "-af",
+                "lowpass=f=600,afade=t=in:st=0:d=1.5,afade=t=out:st=10:d=2",
+                "-t", "12", "-ar", "48000", "-ac", "2", str(src),
+            ]
+        )
+    else:  # pragma: no cover
+        raise ValueError(kind)
+    shutil.copyfile(src, dest_wav)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--ep", default="ep01_xseed4000")
+    args = ap.parse_args()
+    ep = args.ep
+
+    raw = ROOT / "episodes" / ep / "raw"
+    pub = ROOT / "public" / "episodes" / ep / "assets"
+    timeline_path = ROOT / "src" / "data" / "timeline.json"
+
+    for sub in ("images", "clips", "audio/ja", "audio/en", "bgm", "sfx"):
+        (raw / sub).mkdir(parents=True, exist_ok=True)
+        (pub / sub).mkdir(parents=True, exist_ok=True)
+        keep = raw / sub / ".gitkeep"
+        if not keep.exists() and not any((raw / sub).iterdir()):
+            keep.touch()
+
+    timeline = json.loads(timeline_path.read_text(encoding="utf-8"))
+    report: list[dict] = []
+
+    def record(name: str, status: str, note: str, dest: Path) -> None:
+        report.append(
+            {
+                "asset": name,
+                "status": status,
+                "note": note,
+                "output": str(dest.relative_to(ROOT)),
+                "durationSeconds": probe_duration(dest) if dest.exists() else None,
+            }
+        )
+
+    # ---- images ---------------------------------------------------------
+    for stem in IMAGES:
+        dest = pub / "images" / f"{stem}.png"
+        src = find_raw(raw / "images", stem, IMAGE_EXTS)
+        if src:
+            convert_image(src, dest)
+            status, note = "real", f"converted from raw/images/{src.name}"
+        elif dest.exists():
+            status, note = "placeholder", "raw missing; existing placeholder kept"
+        else:
+            placeholder_image(stem, dest)
+            status, note = "placeholder", "raw missing; placeholder generated"
+        timeline["assets"][stem].update(
+            status=status, durationSeconds=probe_duration(dest)
+        )
+        record(stem, status, note, dest)
+
+    # ---- clips ----------------------------------------------------------
+    tiltup_raw: Path | None = None
+    for stem, seconds in CLIPS.items():
+        dest = pub / "clips" / f"{stem}.mp4"
+        src = find_raw(raw / "clips", stem, CLIP_EXTS)
+        if stem == "scene_01a_tiltup":
+            tiltup_raw = src
+        if src:
+            convert_clip(src, dest)
+            status, note = "real", f"converted from raw/clips/{src.name} (silent)"
+        elif dest.exists():
+            status, note = "placeholder", "raw missing; existing placeholder kept"
+        else:
+            placeholder_clip(stem, seconds, dest)
+            status, note = "placeholder", "raw missing; placeholder generated"
+        timeline["assets"][stem].update(
+            status=status, durationSeconds=probe_duration(dest)
+        )
+        record(stem, status, note, dest)
+
+    # ---- audio ----------------------------------------------------------
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+
+        def do_audio(
+            key: str,
+            raw_dir: Path,
+            raw_stem: str | None,
+            dest: Path,
+            target: float,
+            placeholder_kind: str,
+            label: str,
+        ) -> None:
+            src = (
+                find_raw(raw_dir, raw_stem, AUDIO_EXTS)
+                if raw_stem
+                else find_any_raw(raw_dir, AUDIO_EXTS)
+            )
+            if src:
+                measured = loudnorm(src, dest, target)
+                status = "real"
+                note = (
+                    f"loudnorm {target} LUFS from {src.relative_to(ROOT)} "
+                    f"(measured input_i={measured.get('input_i', 'n/a')})"
+                )
+            elif dest.exists():
+                status, note = "placeholder", "raw missing; existing placeholder kept"
+            else:
+                ph = tmp / f"{key}_src.wav"
+                placeholder_audio(placeholder_kind, ph, tmp)
+                loudnorm(ph, dest, target)
+                status, note = "placeholder", (
+                    f"raw missing; placeholder generated + loudnorm {target} LUFS"
+                )
+            timeline["audio"][key].update(
+                status=status, durationSeconds=probe_duration(dest)
+            )
+            record(label, status, note, dest)
+
+        do_audio(
+            "narrationJa", raw / "audio" / "ja", None,
+            pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
+            "narration_ja",
+        )
+        do_audio(
+            "narrationEn", raw / "audio" / "en", None,
+            pub / "audio" / "en" / "narration_en.wav", -14, "narration",
+            "narration_en",
+        )
+        do_audio(
+            "bgm", raw / "bgm", None,
+            pub / "bgm" / "bgm.wav", -16, "bgm", "bgm",
+        )
+
+        # bay wind SE: prefer extraction from scene_01a_tiltup raw audio,
+        # then a raw sfx file, then placeholder.
+        wind_dest = pub / "sfx" / "bay_wind_sub.wav"
+        wind_raw = find_raw(raw / "sfx", "bay_wind_sub", AUDIO_EXTS)
+        if tiltup_raw and probe_has_audio(tiltup_raw):
+            extracted = tmp / "bay_wind_extracted.wav"
+            ffmpeg(
+                [
+                    "-i", str(tiltup_raw), "-vn", "-t", "12",
+                    "-af", "afade=t=out:st=10:d=2",
+                    "-ar", "48000", "-ac", "2", str(extracted),
+                ]
+            )
+            loudnorm(extracted, wind_dest, -22)
+            status, note = "real", (
+                "extracted from scene_01a_tiltup audio + loudnorm -22 LUFS"
+            )
+        elif wind_raw:
+            loudnorm(wind_raw, wind_dest, -22)
+            status, note = "real", f"loudnorm -22 LUFS from raw/sfx/{wind_raw.name}"
+        elif wind_dest.exists():
+            status, note = "placeholder", (
+                "no tiltup audio / raw sfx; existing placeholder kept"
+            )
+        else:
+            ph = tmp / "wind_src.wav"
+            placeholder_audio("wind", ph, tmp)
+            loudnorm(ph, wind_dest, -22)
+            status, note = "placeholder", (
+                "no tiltup audio / raw sfx; placeholder generated + loudnorm -22 LUFS"
+            )
+        timeline["audio"]["bayWind"].update(
+            status=status, durationSeconds=probe_duration(wind_dest)
+        )
+        record("bay_wind_sub", status, note, wind_dest)
+
+    # ---- write timeline + report ---------------------------------------
+    timeline_path.write_text(
+        json.dumps(timeline, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+    missing = [r for r in report if r["status"] == "placeholder"]
+    lines = [
+        f"# Asset report — {ep}",
+        "",
+        "Generated by `scripts/prep_assets.py`. "
+        "`placeholder` = original raw asset not yet supplied; a labelled "
+        "stand-in is in `public/` so Studio/render never crash.",
+        "",
+        "| Asset | Status | Duration (s) | Output | Note |",
+        "|---|---|---|---|---|",
+    ]
+    for r in report:
+        dur = r["durationSeconds"]
+        lines.append(
+            f"| {r['asset']} | {r['status']} | "
+            f"{dur if dur is not None else '—'} | `{r['output']}` | {r['note']} |"
+        )
+    lines += [
+        "",
+        f"**Missing originals: {len(missing)} / {len(report)}**"
+        + (": " + ", ".join(r["asset"] for r in missing) if missing else ""),
+        "",
+        "To replace a placeholder: drop the real file into the matching "
+        "`episodes/" + ep + "/raw/...` folder (same stem for images/clips) "
+        "and re-run `python3 scripts/prep_assets.py --ep " + ep + "`.",
+        "",
+    ]
+    report_path = ROOT / "episodes" / ep / "ASSET_REPORT.md"
+    report_path.write_text("\n".join(lines), encoding="utf-8")
+
+    for r in report:
+        print(f"[{r['status']:>11}] {r['asset']:<18} {r['note']}")
+    print(f"\ntimeline.json updated; report: {report_path.relative_to(ROOT)}")
+    print(f"missing originals: {len(missing)}/{len(report)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
