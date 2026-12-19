@@ -122,6 +122,23 @@ export type SceneData =
   | WipeSceneData
   | KenBurnsSceneData;
 
+export interface ChapterSceneData extends KenBurnsSceneData {
+  /** Extra HUD overlay for this scene, if any. */
+  hudOverlay?: "bay" | "timeline";
+}
+
+export interface Chapter1Data {
+  title: string;
+  subtitle: string;
+  durationSec: number;
+  durationInFrames: number;
+  audioDucking: AudioDucking;
+  audio: {
+    narrationJa: NarrationTrack;
+  };
+  scenes: ChapterSceneData[];
+}
+
 export interface Timeline {
   episode: string;
   title: string;
@@ -144,6 +161,7 @@ export interface Timeline {
     bayWind: SfxTrack;
   };
   assets: Record<string, AssetRef>;
+  chapter1: Chapter1Data;
 }
 
 export type Language = "ja" | "en";

@@ -492,6 +492,705 @@
       "kind": "image",
       "path": "episodes/ep01_xseed4000/assets/images/scene_05_dusk.png",
       "status": "real"
+    },
+    "ch01_01_tokyo_density": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch01_01_tokyo_density.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch01_02_bay_reclamation": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch01_02_bay_reclamation.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch01_03_design_blueprint": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch01_03_design_blueprint.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch01_04_skyscraper_lowangle": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch01_04_skyscraper_lowangle.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch01_05_empty_bay_horizon": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch01_05_empty_bay_horizon.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch01_06_ch1_outro_mist": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch01_06_ch1_outro_mist.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
     }
+  },
+  "chapter1": {
+    "title": "第1章",
+    "subtitle": "膨張する東京と、垂直の発想",
+    "durationSec": 210.0,
+    "durationInFrames": 6300,
+    "audioDucking": {
+      "enabled": true,
+      "bgmBaseGain": 0.85,
+      "bgmDuckGain": 0.32,
+      "attackFrames": 8,
+      "releaseFrames": 18,
+      "segments": [
+        {
+          "startSec": 1.575,
+          "endSec": 3.71
+        },
+        {
+          "startSec": 4.18,
+          "endSec": 6.611
+        },
+        {
+          "startSec": 7.243,
+          "endSec": 9.944
+        },
+        {
+          "startSec": 10.324,
+          "endSec": 12.698
+        },
+        {
+          "startSec": 13.338,
+          "endSec": 14.446
+        },
+        {
+          "startSec": 14.797,
+          "endSec": 16.871
+        },
+        {
+          "startSec": 18.049,
+          "endSec": 20.323
+        },
+        {
+          "startSec": 20.681,
+          "endSec": 22.356
+        },
+        {
+          "startSec": 22.97,
+          "endSec": 24.052
+        },
+        {
+          "startSec": 24.422,
+          "endSec": 27.569
+        },
+        {
+          "startSec": 28.186,
+          "endSec": 32.019
+        },
+        {
+          "startSec": 32.419,
+          "endSec": 35.772
+        },
+        {
+          "startSec": 36.437,
+          "endSec": 37.182
+        },
+        {
+          "startSec": 37.589,
+          "endSec": 42.067
+        },
+        {
+          "startSec": 42.69,
+          "endSec": 45.214
+        },
+        {
+          "startSec": 45.635,
+          "endSec": 49.224
+        },
+        {
+          "startSec": 50.413,
+          "endSec": 51.649
+        },
+        {
+          "startSec": 52.027,
+          "endSec": 53.776
+        },
+        {
+          "startSec": 54.144,
+          "endSec": 56.863
+        },
+        {
+          "startSec": 57.491,
+          "endSec": 64.912
+        },
+        {
+          "startSec": 65.297,
+          "endSec": 70.062
+        },
+        {
+          "startSec": 70.626,
+          "endSec": 72.739
+        },
+        {
+          "startSec": 73.191,
+          "endSec": 76.53
+        },
+        {
+          "startSec": 77.195,
+          "endSec": 78.135
+        },
+        {
+          "startSec": 78.561,
+          "endSec": 82.012
+        },
+        {
+          "startSec": 82.653,
+          "endSec": 86.398
+        },
+        {
+          "startSec": 90.094,
+          "endSec": 90.895
+        },
+        {
+          "startSec": 91.349,
+          "endSec": 94.028
+        },
+        {
+          "startSec": 94.659,
+          "endSec": 96.012
+        },
+        {
+          "startSec": 96.396,
+          "endSec": 97.326
+        },
+        {
+          "startSec": 97.944,
+          "endSec": 100.06
+        },
+        {
+          "startSec": 100.6,
+          "endSec": 103.606
+        },
+        {
+          "startSec": 103.973,
+          "endSec": 107.443
+        },
+        {
+          "startSec": 108.046,
+          "endSec": 109.084
+        },
+        {
+          "startSec": 109.504,
+          "endSec": 113.333
+        },
+        {
+          "startSec": 113.944,
+          "endSec": 115.407
+        },
+        {
+          "startSec": 115.833,
+          "endSec": 118.794
+        },
+        {
+          "startSec": 119.438,
+          "endSec": 122.222
+        },
+        {
+          "startSec": 122.615,
+          "endSec": 124.648
+        },
+        {
+          "startSec": 125.285,
+          "endSec": 126.336
+        },
+        {
+          "startSec": 126.719,
+          "endSec": 127.679
+        },
+        {
+          "startSec": 128.035,
+          "endSec": 132.12
+        },
+        {
+          "startSec": 135.073,
+          "endSec": 135.568
+        },
+        {
+          "startSec": 135.965,
+          "endSec": 140.296
+        },
+        {
+          "startSec": 140.928,
+          "endSec": 142.11
+        },
+        {
+          "startSec": 142.504,
+          "endSec": 144.086
+        },
+        {
+          "startSec": 144.713,
+          "endSec": 146.476
+        },
+        {
+          "startSec": 147.051,
+          "endSec": 150.318
+        },
+        {
+          "startSec": 150.778,
+          "endSec": 155.104
+        },
+        {
+          "startSec": 155.668,
+          "endSec": 156.999
+        },
+        {
+          "startSec": 157.386,
+          "endSec": 160.067
+        },
+        {
+          "startSec": 160.697,
+          "endSec": 163.085
+        },
+        {
+          "startSec": 163.512,
+          "endSec": 166.499
+        },
+        {
+          "startSec": 167.141,
+          "endSec": 169.978
+        },
+        {
+          "startSec": 170.513,
+          "endSec": 173.298
+        },
+        {
+          "startSec": 180.066,
+          "endSec": 180.468
+        },
+        {
+          "startSec": 180.941,
+          "endSec": 183.372
+        },
+        {
+          "startSec": 183.745,
+          "endSec": 186.214
+        },
+        {
+          "startSec": 186.848,
+          "endSec": 187.319
+        },
+        {
+          "startSec": 187.681,
+          "endSec": 189.726
+        },
+        {
+          "startSec": 190.301,
+          "endSec": 191.792
+        },
+        {
+          "startSec": 192.215,
+          "endSec": 193.838
+        },
+        {
+          "startSec": 194.451,
+          "endSec": 195.414
+        },
+        {
+          "startSec": 195.85,
+          "endSec": 199.936
+        },
+        {
+          "startSec": 200.494,
+          "endSec": 203.021
+        },
+        {
+          "startSec": 203.673,
+          "endSec": 207.198
+        },
+        {
+          "startSec": 207.6,
+          "endSec": 208.984
+        }
+      ],
+      "segmentsEn": []
+    },
+    "audio": {
+      "narrationJa": {
+        "path": "episodes/ep01_xseed4000/assets/audio/ja/narration_ch01_ja.wav",
+        "targetLufs": -14,
+        "status": "real",
+        "durationSeconds": 210.0,
+        "segments": [
+          {
+            "startSec": 1.575,
+            "endSec": 3.71
+          },
+          {
+            "startSec": 4.18,
+            "endSec": 6.611
+          },
+          {
+            "startSec": 7.243,
+            "endSec": 9.944
+          },
+          {
+            "startSec": 10.324,
+            "endSec": 12.698
+          },
+          {
+            "startSec": 13.338,
+            "endSec": 14.446
+          },
+          {
+            "startSec": 14.797,
+            "endSec": 16.871
+          },
+          {
+            "startSec": 18.049,
+            "endSec": 20.323
+          },
+          {
+            "startSec": 20.681,
+            "endSec": 22.356
+          },
+          {
+            "startSec": 22.97,
+            "endSec": 24.052
+          },
+          {
+            "startSec": 24.422,
+            "endSec": 27.569
+          },
+          {
+            "startSec": 28.186,
+            "endSec": 32.019
+          },
+          {
+            "startSec": 32.419,
+            "endSec": 35.772
+          },
+          {
+            "startSec": 36.437,
+            "endSec": 37.182
+          },
+          {
+            "startSec": 37.589,
+            "endSec": 42.067
+          },
+          {
+            "startSec": 42.69,
+            "endSec": 45.214
+          },
+          {
+            "startSec": 45.635,
+            "endSec": 49.224
+          },
+          {
+            "startSec": 50.413,
+            "endSec": 51.649
+          },
+          {
+            "startSec": 52.027,
+            "endSec": 53.776
+          },
+          {
+            "startSec": 54.144,
+            "endSec": 56.863
+          },
+          {
+            "startSec": 57.491,
+            "endSec": 64.912
+          },
+          {
+            "startSec": 65.297,
+            "endSec": 70.062
+          },
+          {
+            "startSec": 70.626,
+            "endSec": 72.739
+          },
+          {
+            "startSec": 73.191,
+            "endSec": 76.53
+          },
+          {
+            "startSec": 77.195,
+            "endSec": 78.135
+          },
+          {
+            "startSec": 78.561,
+            "endSec": 82.012
+          },
+          {
+            "startSec": 82.653,
+            "endSec": 86.398
+          },
+          {
+            "startSec": 90.094,
+            "endSec": 90.895
+          },
+          {
+            "startSec": 91.349,
+            "endSec": 94.028
+          },
+          {
+            "startSec": 94.659,
+            "endSec": 96.012
+          },
+          {
+            "startSec": 96.396,
+            "endSec": 97.326
+          },
+          {
+            "startSec": 97.944,
+            "endSec": 100.06
+          },
+          {
+            "startSec": 100.6,
+            "endSec": 103.606
+          },
+          {
+            "startSec": 103.973,
+            "endSec": 107.443
+          },
+          {
+            "startSec": 108.046,
+            "endSec": 109.084
+          },
+          {
+            "startSec": 109.504,
+            "endSec": 113.333
+          },
+          {
+            "startSec": 113.944,
+            "endSec": 115.407
+          },
+          {
+            "startSec": 115.833,
+            "endSec": 118.794
+          },
+          {
+            "startSec": 119.438,
+            "endSec": 122.222
+          },
+          {
+            "startSec": 122.615,
+            "endSec": 124.648
+          },
+          {
+            "startSec": 125.285,
+            "endSec": 126.336
+          },
+          {
+            "startSec": 126.719,
+            "endSec": 127.679
+          },
+          {
+            "startSec": 128.035,
+            "endSec": 132.12
+          },
+          {
+            "startSec": 135.073,
+            "endSec": 135.568
+          },
+          {
+            "startSec": 135.965,
+            "endSec": 140.296
+          },
+          {
+            "startSec": 140.928,
+            "endSec": 142.11
+          },
+          {
+            "startSec": 142.504,
+            "endSec": 144.086
+          },
+          {
+            "startSec": 144.713,
+            "endSec": 146.476
+          },
+          {
+            "startSec": 147.051,
+            "endSec": 150.318
+          },
+          {
+            "startSec": 150.778,
+            "endSec": 155.104
+          },
+          {
+            "startSec": 155.668,
+            "endSec": 156.999
+          },
+          {
+            "startSec": 157.386,
+            "endSec": 160.067
+          },
+          {
+            "startSec": 160.697,
+            "endSec": 163.085
+          },
+          {
+            "startSec": 163.512,
+            "endSec": 166.499
+          },
+          {
+            "startSec": 167.141,
+            "endSec": 169.978
+          },
+          {
+            "startSec": 170.513,
+            "endSec": 173.298
+          },
+          {
+            "startSec": 180.066,
+            "endSec": 180.468
+          },
+          {
+            "startSec": 180.941,
+            "endSec": 183.372
+          },
+          {
+            "startSec": 183.745,
+            "endSec": 186.214
+          },
+          {
+            "startSec": 186.848,
+            "endSec": 187.319
+          },
+          {
+            "startSec": 187.681,
+            "endSec": 189.726
+          },
+          {
+            "startSec": 190.301,
+            "endSec": 191.792
+          },
+          {
+            "startSec": 192.215,
+            "endSec": 193.838
+          },
+          {
+            "startSec": 194.451,
+            "endSec": 195.414
+          },
+          {
+            "startSec": 195.85,
+            "endSec": 199.936
+          },
+          {
+            "startSec": 200.494,
+            "endSec": 203.021
+          },
+          {
+            "startSec": 203.673,
+            "endSec": 207.198
+          },
+          {
+            "startSec": 207.6,
+            "endSec": 208.984
+          }
+        ]
+      }
+    },
+    "scenes": [
+      {
+        "id": "ch01_01",
+        "type": "kenburns",
+        "durationSec": 15.5,
+        "durationInFrames": 465,
+        "src": "episodes/ep01_xseed4000/assets/images/ch01_01_tokyo_density.png",
+        "scaleFrom": 1.02,
+        "scaleTo": 1.06,
+        "panX": -14,
+        "panY": -6,
+        "hud": {
+          "eyebrow": "TOKYO — LATE 1980s",
+          "title": "A CITY AT ITS LIMIT",
+          "tone": "bright"
+        }
+      },
+      {
+        "id": "ch01_02",
+        "type": "kenburns",
+        "durationSec": 35.5,
+        "durationInFrames": 1065,
+        "src": "episodes/ep01_xseed4000/assets/images/ch01_02_bay_reclamation.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 16,
+        "panY": -8,
+        "hud": {
+          "eyebrow": "TOKYO BAY / RECLAMATION",
+          "title": "NO ROOM TO SPREAD",
+          "tone": "bright"
+        },
+        "hudOverlay": "bay"
+      },
+      {
+        "id": "ch01_03",
+        "type": "kenburns",
+        "durationSec": 40.5,
+        "durationInFrames": 1215,
+        "src": "episodes/ep01_xseed4000/assets/images/ch01_03_design_blueprint.png",
+        "scaleFrom": 1.06,
+        "scaleTo": 1.01,
+        "panX": 10,
+        "panY": 6,
+        "hud": {
+          "eyebrow": "1989–1995 / CONCEPTS",
+          "title": "BUILDING UPWARD",
+          "tone": "dark"
+        },
+        "hudOverlay": "timeline"
+      },
+      {
+        "id": "ch01_04",
+        "type": "kenburns",
+        "durationSec": 45.5,
+        "durationInFrames": 1365,
+        "src": "episodes/ep01_xseed4000/assets/images/ch01_04_skyscraper_lowangle.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 0,
+        "panY": -14,
+        "hud": {
+          "eyebrow": "X-SEED 4000 / 800 FLOORS",
+          "title": "A VERTICAL CITY",
+          "tone": "bright"
+        }
+      },
+      {
+        "id": "ch01_05",
+        "type": "kenburns",
+        "durationSec": 45.5,
+        "durationInFrames": 1365,
+        "src": "episodes/ep01_xseed4000/assets/images/ch01_05_empty_bay_horizon.png",
+        "scaleFrom": 1.01,
+        "scaleTo": 1.05,
+        "panX": -12,
+        "panY": -6,
+        "hud": {
+          "eyebrow": "SEA BASE / 6 KM",
+          "title": "ON THE WATER",
+          "tone": "bright"
+        },
+        "hudOverlay": "bay"
+      },
+      {
+        "id": "ch01_06",
+        "type": "kenburns",
+        "durationSec": 30.0,
+        "durationInFrames": 900,
+        "src": "episodes/ep01_xseed4000/assets/images/ch01_06_ch1_outro_mist.png",
+        "scaleFrom": 1.05,
+        "scaleTo": 1.01,
+        "panX": 10,
+        "panY": 4,
+        "hud": {
+          "eyebrow": "THE QUESTION",
+          "title": "CAN IT STAND?",
+          "tone": "dark"
+        }
+      }
+    ]
   }
 }

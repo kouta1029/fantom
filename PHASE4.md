@@ -198,3 +198,37 @@ HUDプレートは `rgba(8,12,18,opacity)`＋backdrop blur(8px)。濃度は
 - scene_01後半（ナレーション終了後の見せ場）: summitズーム
   1.05→1.13に強化、海風SEは19〜28.5sで音量0.85→1.15へ
   緩やかに上昇（Documentary.tsx）。
+
+## 第1章（1:30〜5:00 / 210秒）2026-12-20
+
+- コンポジション `Ep01XSeed4000Chapter1`（1920x1080・30fps・
+  正味6,300f=210.00s）。第0章 `Ep01XSeed4000Intro`（2,700f）は不変。
+- シーン尺: スロット15/35/40/45/45/30s。総フレームは遷移15f×5の
+  重複を差し引いて正味6,300fになるよう、最終シーン以外に+15fした
+  465/1065/1215/1365/1365/900f（総和6,375f）。ネット開始
+  0/450/1500/2700/4050/5400f。設定は `timeline.json` の `chapter1`。
+- 静止画（raw/images、2048x1152→1920x1080 PNG）:
+  ch01_01_tokyo_density / ch01_02_bay_reclamation /
+  ch01_03_design_blueprint / ch01_04_skyscraper_lowangle /
+  ch01_05_empty_bay_horizon / ch01_06_ch1_outro_mist。
+  アップロード原本との対応はASSET_REPORT参照。raw/publicバイナリは
+  gitignore対象（ローカルのみ、clone後は再配置+prep）。
+- ナレーションV4（青山龍星、1,168文字・発話192.73s）:
+  raw/audio/ja/ch01_01..06.wav を prep が章内オフセット
+  1.5/17.981/50.328/90/135/180s で210.0sトラックへ整列し
+  -14 LUFS正規化（実測-14.03）。silencedetect区間67件を
+  `chapter1.audioDucking.segments` へ記録（第0章のsegmentsは不変）。
+  BGMは第0章の90s素材をループし、同じゲイン
+  （0.85→0.32、attack 8f / release 18f）でダッキング。
+- 章タイトルカード「第1章 膨張する東京と、垂直の発想」は頭1.5sの
+  無音に重ね、75fで消える（scene1 HUDは75fから）。章末は最終発話
+  209.087s後の0.9sで黒へフェードし第2章へ接続。
+- `TimelineHud`（ch01_03、ネット1500〜2700f）: 下部中央
+  bottom:120px・幅1440pxの年表バー。3ノード
+  （1980s後半 / 1989–1995頃 / X-Seed 4000）、アクティブ点
+  #38BDF8がシーン3分割で進行。プレートrgba(8,12,18,0.76)。
+- `TokyoBayOverlayHud`（ch01_02 ネット450〜1500f、ch01_05
+  4050〜5400f）: 同心円グリッド中心(1330,560)・外円r330
+  （直径約6km相当、約8秒周期の微パルス）、ラベル+スケールバー
+  （0—3km—6km、480px）プレートは左下 left:112 / bottom:96。
+- filmGradeは第0章と同一値。フルレンダーは未実施（静止画確認のみ）。
