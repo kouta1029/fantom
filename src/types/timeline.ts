@@ -135,9 +135,33 @@ export interface SubCutData {
   origin?: string;
 }
 
+/** Diagram display modes (hybrid redesign, 2026-12-21):
+ * - "full": full-screen diagram 10-15s, background darkened, large
+ *   centred SVG staged draw.
+ * - "overlay": short side HUD tied to the live image scale; exits with
+ *   opacity + ~10px slide.
+ * - (no window) "none": picture only, sub-cuts carry the scene. */
+export type HudMode = "full" | "overlay";
+
+export type DiagramKind = "section" | "zoning" | "flow" | "life";
+
+/** One scheduled diagram window. Times are chapter-relative seconds
+ * (not scene-relative), so windows can be read against the chapter
+ * narration offsets directly. Default outside windows is "none". */
+export interface HudWindow {
+  component: DiagramKind;
+  mode: HudMode;
+  fromSec: number;
+  toSec: number;
+  /** ConicalSectionHud emphasis phase, when component === "section". */
+  phase?: 1 | 2 | 3;
+}
+
 export interface ChapterSceneData extends KenBurnsSceneData {
-  /** Extra HUD overlay for this scene, if any. */
+  /** Extra HUD overlay for this scene, if any (chapter 1 legacy). */
   hudOverlay?: "bay" | "timeline" | "section" | "zoning";
+  /** Scheduled diagram windows (chapter-relative seconds). */
+  hudWindows?: HudWindow[];
   /** Optional 10-15s sub-cuts (ch01_04 / ch01_06) replacing the single
    * slow kenburns move; crossfaded at 15f inside the scene. */
   subCuts?: SubCutData[];
@@ -158,6 +182,11 @@ export interface Chapter1Data {
 /** Chapter 2 (5:00-10:00, 300s) shares the Chapter 1 schema. */
 export type Chapter2Data = Chapter1Data;
 
+/** Chapter 3 (10:00-15:00, 300s) scaffold: same schema; narration is
+ * a placeholder entry (no script/audio yet, status "placeholder",
+ * segments []) and scenes reuse existing stills until real assets land. */
+export type Chapter3Data = Chapter1Data;
+
 export interface Timeline {
   episode: string;
   title: string;
@@ -177,11 +206,16 @@ export interface Timeline {
     narrationJa: NarrationTrack;
     narrationEn: NarrationTrack;
     bgm: BgmTrack;
+    /** Seamless loop derived by prep from the BGM steady section
+     * (25-75s, 10s wrap crossfade -> 40s). Chapters 1-3 loop this;
+     * the intro keeps the original 90s arc asset with its end fade. */
+    bgmLoop: BgmTrack;
     bayWind: SfxTrack;
   };
   assets: Record<string, AssetRef>;
   chapter1: Chapter1Data;
   chapter2: Chapter2Data;
+  chapter3: Chapter3Data;
 }
 
 export type Language = "ja" | "en";

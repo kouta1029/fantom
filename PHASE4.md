@@ -296,3 +296,56 @@ HUDプレートは `rgba(8,12,18,opacity)`＋backdrop blur(8px)。濃度は
   注意: /tmpは512MB tmpfsのため長尺レンダーは
   TMPDIR=~/workspace/fantom/.tmp-render 指定が必要
   （stitch段階でNo space leftになる）。
+
+### 図解ハイブリッド3モード再設計+第3章足場（2026-12-21）
+
+- 図解表示を「常時サイドHUD」から3モード運用へ再設計:
+  `full`（フル画面図解10〜15s、背景を約brightness 0.35相当に暗転
+  +中央に大判SVG段階描画、シーンHUDプレートは非表示）/
+  `overlay`（短尺サイドHUD、退場はopacity+10pxスライド）/
+  `none`（映像のみ、サブカット主体）。スケジュールは
+  timeline.json各シーンの `hudWindows`
+  [{component, mode, fromSec, toSec, phase?}]（章内相対秒、
+  窓外はnone）。実装は `src/components/DiagramWindows.tsx`
+  （暗転バックドロップ+振り分け）と各HUDの `mode` prop。
+- 第2章ウィンドウ: section full 8〜20s（phase1、シルエット→53°→
+  4,000m/約6km→荷重ライン段階描画）、section overlay 55〜67s
+  （phase2荷重伝達）/110〜122s（phase3ケーソン）、zoning overlay
+  168〜186s（雲海ピーク帯の高度目盛りのみ）。210s以降
+  （風・振動・資材+断面図余韻）はnone。常時表示は解消。
+- BGMループ継ぎ目恒久対応: 90s素材は弧形（頭尾が弱く継ぎ目で
+  約20dB低下、89〜91sで露出）のため、prepが定常区間25〜75sから
+  10sラップ・クロスフェードで40.0sシームレスループ
+  `bgm_loop.wav`（-16 LUFS）を生成（timeline audio.bgmLoop）。
+  第1・2・3章はbgmLoopをループ、第0章は終端フェードのある
+  90s原素材を維持。継ぎ目RMS実測: ループ末尾38〜40s -16.03dB →
+  頭40〜42s -15.96dB（連続）。
+- 第2章末尾音声確認（9:41〜9:56=章内281〜296s）: 最終発話
+  セグメント289.477s終了、289.491sから300sまで無音、ch02_06
+  wav末尾は24.4s時点でRMS -42.8dBへ自然減衰（切れ目なし）。
+  黒フェード295〜300sは映像のみで調整不要。
+- 第3章（10:00〜15:00、300s）足場: 台本・ナレーション・専用
+  静止画は未着のため、既存静止画流用のプレースホルダ6シーン
+  （スロット45/50/60/55/50/40s、総尺1365/1515/1815/1665/1515/
+  1200f、正味9,000f）+bgmLoopのみ（narrationJaはplaceholder、
+  実素材化まで音声トラックなし）。章タイトル「第3章 生活と
+  都市機能」。新規HUD: `VerticalFlowHud`（800階層縦動線、
+  幹線シャトル+支線ノード、full 2.5〜15s / overlay 60〜72s）、
+  `LifeSupportHud`（水・熱・電力/生活圏ユニット/区画隔離・復旧、
+  nowrap、full 160〜175s / overlay 210〜225s）。265〜300sはnone。
+  必要素材: 第3章台本、ナレーションch03_01..06.wav、専用静止画、
+  prepへの第3章整列追加（CH03_NARRATION_STEMS定義済み）。
+- 検証: prep正常（bgm_loop real、missing 1/27=enのみ、segments
+  第0章33/第1章67/第2章87不変）、tsc/eslint 0件、コンポジション
+  Intro 2700f / Chapter1 6300f / Chapter2 9000f / Chapter3 9000f。
+  静止画12点（第2章full/overlay/none+第3章full/overlay/none、
+  out/ch02v2-*.png・out/ch03-*.png、コンタクト
+  out/hybrid-contact.png）目視済み。
+- 第2章v2フルレンダー: out/ep01_chapter2_300s_v2.mp4 279.9MB、
+  9,000f・300.011s、最終ミックス-14.19 LUFS / TP +0.04 dBTP /
+  LRA 11.90（TPは最終マスタリング対象、bgmLoop定常化で旧版
+  -0.05から上昇）。黒区間は章末フェード299.33〜299.97sのみ、
+  無音(-45dB,1s+)なし（旧版89.28〜90.79sの継ぎ目無音は解消。
+  88〜90s RMS -42.82dB→-30.00dB）。
+- 第3章プレビュー: out/ep01_chapter3_preview30s.mp4 26.4MB、
+  900f・30.016s（フル300sレンダーは素材確定後）。

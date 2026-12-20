@@ -23,7 +23,8 @@ import {UniversalHUD} from "./components/UniversalHUD";
  * durations 15/35/40/45/45/30s + 15f transition headroom on all but
  * the last), 5 x 15f fade overlaps, net 6300f = 210.00s @ 30fps.
  * Narration V4 assembled by prep at chapter offsets
- * 1.5/17.981/50.328/90/135/180s; BGM is the intro 90s asset looped,
+ * 1.5/17.981/50.328/90/135/180s; BGM is the seamless bgmLoop asset
+ * (prep-derived steady-section loop; intro keeps the 90s arc asset),
  * ducked by chapter1.audioDucking.segments. Chapter title card over
  * the 1.5s head silence; fade to black over the last 0.9s tail
  * (speech ends 209.087s) into Chapter 2.
@@ -164,9 +165,9 @@ export const Chapter1: React.FC = () => {
       {chapter1.audio.narrationJa.status !== "missing" ? (
         <Audio src={staticFile(chapter1.audio.narrationJa.path)} />
       ) : null}
-      {audio.bgm.status !== "missing" ? (
+      {audio.bgmLoop.status !== "missing" ? (
         <Audio
-          src={staticFile(audio.bgm.path)}
+          src={staticFile(audio.bgmLoop.path)}
           loop
           volume={(f) =>
             duckedBgmVolume(f, timeline.fps, chapter1.audioDucking, "ja")

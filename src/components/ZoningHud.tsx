@@ -1,5 +1,6 @@
 import React from "react";
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
+import type {HudMode} from "../types/timeline";
 
 /**
  * 800-floor vertical zoning HUD for ch02_04..05 (7:30-9:25): cone
@@ -9,7 +10,9 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
  * stages over the scene; altitude ticks are true to scale. Plate at
  * right (right:96, top:130, 640px wide), rgba(8,12,18,0.76), text
  * #F1F5F9, base lines #64748B, accent #38BDF8 only, no glow.
- * No unverified pressure/temperature figures. Scene-local frame.
+ * No unverified pressure/temperature figures. Window-local frame;
+ * shown only in short overlay windows (clouds-scene peak), never
+ * always-on. Exit is opacity + 10px slide.
  */
 const BANDS = [
   {label: "上層", desc: "雲海・低気圧・低温", from: 0.68, to: 1.0},
@@ -24,9 +27,10 @@ const TICKS = [
   {m: 0, label: "0 m"},
 ] as const;
 
-export const ZoningHud: React.FC<{durationInFrames: number}> = ({
-  durationInFrames,
-}) => {
+export const ZoningHud: React.FC<{
+  durationInFrames: number;
+  mode?: HudMode;
+}> = ({durationInFrames, mode = "overlay"}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const draw = spring({
@@ -41,7 +45,16 @@ export const ZoningHud: React.FC<{durationInFrames: number}> = ({
     [0, 1, 1, 0],
     {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
   );
-  // Bands light bottom -> top across the scene thirds.
+  const slideX =
+    mode === "overlay"
+      ? interpolate(
+          frame,
+          [0, 24, Math.max(25, durationInFrames - 24), durationInFrames],
+          [10, 0, 0, 10],
+          {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
+        )
+      : 0;
+  // Bands light bottom -> top across the window thirds.
   const progress = frame / Math.max(1, durationInFrames);
   const bandLit = (i: number) =>
     interpolate(progress, [i / 3, i / 3 + 0.12], [0.25, 1], {
@@ -65,8 +78,13 @@ export const ZoningHud: React.FC<{durationInFrames: number}> = ({
     <div
       style={{
         position: "absolute",
-        right: 96,
-        top: 130,
+        ...(mode === "full"
+          ? {
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%) scale(1.18)",
+            }
+          : {right: 96, top: 130, transform: `translateX(${slideX}px)`}),
         width: 640,
         opacity,
         pointerEvents: "none",

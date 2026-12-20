@@ -169,6 +169,11 @@ CH02_NARRATION_OFFSETS_SEC = [1.5, 40.0, 95.0, 150.0, 210.0, 265.0]
 CH02_NARRATION_STEMS = [f"ch02_0{i}" for i in range(1, 7)]
 CH02_SECONDS = 300.0
 
+# Chapter 3 (10:00-15:00) scaffold only: no script/narration/stills
+# yet. timeline.chapter3 is preserved as-is by prep; when ch03_01..06
+# WAVs land, add assembly here mirroring chapter 2.
+CH03_NARRATION_STEMS = [f"ch03_0{i}" for i in range(1, 7)]
+
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 CLIP_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
 AUDIO_EXTS = {".wav", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".opus"}
@@ -464,6 +469,40 @@ def assemble_scene_narration(
     )
 
 
+# Seamless BGM loop for chapters 1-3 (2026-12-21): the 90s intro BGM
+# is an arc (quiet head, peak ~55-75s, fade-out tail), so looping it
+# directly drops ~20 dB at every 90s seam (exposed in chapter 2 at
+# 89-91s during a speech gap). The loop asset is built from the
+# steady section 25-75s with a 10s wrap crossfade (tail 65-75s faded
+# into head 25-35s), giving a 40.0s seamless loop. The intro keeps
+# the original 90s asset (its end fade is intended there).
+BGM_LOOP_START_SEC = 25.0
+BGM_LOOP_END_SEC = 75.0
+BGM_LOOP_XFADE_SEC = 10.0
+BGM_LOOP_SECONDS = (BGM_LOOP_END_SEC - BGM_LOOP_START_SEC) - BGM_LOOP_XFADE_SEC
+
+
+def make_bgm_loop(src: Path, dest: Path) -> None:
+    """40s seamless loop from src's steady section (see above)."""
+    seg = BGM_LOOP_END_SEC - BGM_LOOP_START_SEC  # 50s
+    x = BGM_LOOP_XFADE_SEC
+    filt = (
+        f"[0:a]atrim={BGM_LOOP_START_SEC}:{BGM_LOOP_END_SEC},"
+        f"asetpts=PTS-STARTPTS,asplit=3[a][b][c];"
+        f"[a]atrim={seg - x}:{seg},asetpts=PTS-STARTPTS[tail];"
+        f"[b]atrim=0:{x},asetpts=PTS-STARTPTS[head];"
+        f"[tail][head]acrossfade=d={x}:c1=tri:c2=tri[xf];"
+        f"[c]atrim={x}:{seg - x},asetpts=PTS-STARTPTS[body];"
+        f"[xf][body]concat=n=2:v=0:a=1[out]"
+    )
+    ffmpeg(
+        [
+            "-i", str(src), "-filter_complex", filt, "-map", "[out]",
+            "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(dest),
+        ]
+    )
+
+
 def speech_segments(path: Path, duration: float | None) -> list[dict]:
     """Speech intervals [{startSec, endSec}] via ffmpeg silencedetect.
 
@@ -738,7 +777,7 @@ def main() -> int:
                 "narrationJa", raw / "audio" / "ja", None,
                 pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
                 "narration_ja", exact_seconds=90.0, speech=True,
-                exclude_stems=set(NARRATION_JA_SCENE_STEMS) | set(CH01_NARRATION_STEMS) | set(CH02_NARRATION_STEMS),
+                exclude_stems=set(NARRATION_JA_SCENE_STEMS) | set(CH01_NARRATION_STEMS) | set(CH02_NARRATION_STEMS) | set(CH03_NARRATION_STEMS),
             )
         do_audio(
             "narrationEn", raw / "audio" / "en", None,
@@ -748,6 +787,33 @@ def main() -> int:
         do_audio(
             "bgm", raw / "bgm", None,
             pub / "bgm" / "bgm.wav", -16, "bgm", "bgm",
+        )
+
+        # Seamless 40s BGM loop for chapters 1-3, derived from the
+        # normalised intro BGM steady section; intro asset unchanged.
+        loop_raw = tmp / "bgm_loop_raw.wav"
+        loop_dest = pub / "bgm" / "bgm_loop.wav"
+        make_bgm_loop(pub / "bgm" / "bgm.wav", loop_raw)
+        loudnorm(loop_raw, loop_dest, -16, exact_seconds=BGM_LOOP_SECONDS)
+        loop_status = timeline["audio"]["bgm"].get("status", "placeholder")
+        timeline["audio"].setdefault(
+            "bgmLoop",
+            {
+                "path": f"episodes/{ep}/assets/bgm/bgm_loop.wav",
+                "targetLufs": -16,
+                "status": loop_status,
+                "durationSeconds": None,
+            },
+        ).update(
+            status=loop_status, durationSeconds=probe_duration(loop_dest)
+        )
+        record(
+            "bgm_loop", loop_status,
+            f"seamless loop from bgm steady section "
+            f"{BGM_LOOP_START_SEC:.0f}-{BGM_LOOP_END_SEC:.0f}s, "
+            f"{BGM_LOOP_XFADE_SEC:.0f}s wrap crossfade, "
+            f"loudnorm -16 LUFS (chapters 1-3; intro keeps 90s arc)",
+            loop_dest,
         )
 
         # Chapter 1 narration: ch01_01..06.wav assembled at chapter

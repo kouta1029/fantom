@@ -436,6 +436,12 @@
       ],
       "status": "real",
       "targetLufs": -14
+    },
+    "bgmLoop": {
+      "durationSeconds": 40.0,
+      "path": "episodes/ep01_xseed4000/assets/bgm/bgm_loop.wav",
+      "status": "real",
+      "targetLufs": -16
     }
   },
   "assets": {
@@ -2035,7 +2041,15 @@
             "origin": "50% 85%"
           }
         ],
-        "hudOverlay": "section"
+        "hudWindows": [
+          {
+            "component": "section",
+            "mode": "full",
+            "fromSec": 8,
+            "toSec": 20,
+            "phase": 1
+          }
+        ]
       },
       {
         "id": "ch02_02",
@@ -2085,7 +2099,15 @@
             "origin": "50% 50%"
           }
         ],
-        "hudOverlay": "section"
+        "hudWindows": [
+          {
+            "component": "section",
+            "mode": "overlay",
+            "fromSec": 55,
+            "toSec": 67,
+            "phase": 2
+          }
+        ]
       },
       {
         "id": "ch02_03",
@@ -2135,7 +2157,15 @@
             "origin": "50% 45%"
           }
         ],
-        "hudOverlay": "section"
+        "hudWindows": [
+          {
+            "component": "section",
+            "mode": "overlay",
+            "fromSec": 110,
+            "toSec": 122,
+            "phase": 3
+          }
+        ]
       },
       {
         "id": "ch02_04",
@@ -2185,7 +2215,14 @@
             "origin": "50% 60%"
           }
         ],
-        "hudOverlay": "zoning"
+        "hudWindows": [
+          {
+            "component": "zoning",
+            "mode": "overlay",
+            "fromSec": 168,
+            "toSec": 186
+          }
+        ]
       },
       {
         "id": "ch02_05",
@@ -2234,8 +2271,7 @@
             "panY": 20,
             "origin": "50% 55%"
           }
-        ],
-        "hudOverlay": "zoning"
+        ]
       },
       {
         "id": "ch02_06",
@@ -2275,6 +2311,342 @@
             "panX": 20,
             "panY": 10,
             "origin": "50% 60%"
+          }
+        ]
+      }
+    ]
+  },
+  "chapter3": {
+    "title": "第3章",
+    "subtitle": "生活と都市機能",
+    "durationSec": 300.0,
+    "durationInFrames": 9000,
+    "audioDucking": {
+      "enabled": true,
+      "bgmBaseGain": 0.85,
+      "bgmDuckGain": 0.32,
+      "attackFrames": 8,
+      "releaseFrames": 18,
+      "segments": [],
+      "segmentsEn": []
+    },
+    "audio": {
+      "narrationJa": {
+        "path": "episodes/ep01_xseed4000/assets/audio/ja/narration_ch03_ja.wav",
+        "targetLufs": -14,
+        "status": "placeholder",
+        "durationSeconds": null,
+        "segments": []
+      }
+    },
+    "scenes": [
+      {
+        "id": "ch03_01",
+        "type": "kenburns",
+        "durationSec": 45,
+        "durationInFrames": 1365,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_05_blueprint_detail.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.06,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "VERTICAL FLOW / 800 FLOORS",
+          "title": "A CITY, STACKED",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 40%"
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.16,
+            "scaleTo": 1.1,
+            "panX": 40,
+            "panY": 20,
+            "origin": "50% 65%"
+          }
+        ],
+        "hudWindows": [
+          {
+            "component": "flow",
+            "mode": "full",
+            "fromSec": 2.5,
+            "toSec": 15
+          }
+        ]
+      },
+      {
+        "id": "ch03_02",
+        "type": "kenburns",
+        "durationSec": 50,
+        "durationInFrames": 1515,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_01_truss_closeup.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.06,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "TRUNK & BRANCH",
+          "title": "MOVING UP, MOVING IN",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 40%"
+          },
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.16,
+            "scaleTo": 1.1,
+            "panX": 40,
+            "panY": 20,
+            "origin": "50% 65%"
+          },
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.05,
+            "scaleTo": 1.12,
+            "panX": -30,
+            "panY": 0,
+            "origin": "50% 50%"
+          }
+        ],
+        "hudWindows": [
+          {
+            "component": "flow",
+            "mode": "overlay",
+            "fromSec": 60,
+            "toSec": 72
+          }
+        ]
+      },
+      {
+        "id": "ch03_03",
+        "type": "kenburns",
+        "durationSec": 60,
+        "durationInFrames": 1815,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_03_upper_clouds.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.06,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "LIFE AT ALTITUDE",
+          "title": "ABOVE THE CLOUDS",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 40%"
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.16,
+            "scaleTo": 1.1,
+            "panX": 40,
+            "panY": 20,
+            "origin": "50% 65%"
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.05,
+            "scaleTo": 1.12,
+            "panX": -30,
+            "panY": 0,
+            "origin": "50% 50%"
+          }
+        ]
+      },
+      {
+        "id": "ch03_04",
+        "type": "kenburns",
+        "durationSec": 55,
+        "durationInFrames": 1665,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_02_sea_base_caisson.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.06,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "LIFE SUPPORT",
+          "title": "WATER, HEAT, POWER",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 428,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 428,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 40%"
+          },
+          {
+            "durationInFrames": 427,
+            "scaleFrom": 1.16,
+            "scaleTo": 1.1,
+            "panX": 40,
+            "panY": 20,
+            "origin": "50% 65%"
+          },
+          {
+            "durationInFrames": 427,
+            "scaleFrom": 1.05,
+            "scaleTo": 1.12,
+            "panX": -30,
+            "panY": 0,
+            "origin": "50% 50%"
+          }
+        ],
+        "hudWindows": [
+          {
+            "component": "life",
+            "mode": "full",
+            "fromSec": 160,
+            "toSec": 175
+          }
+        ]
+      },
+      {
+        "id": "ch03_05",
+        "type": "kenburns",
+        "durationSec": 50,
+        "durationInFrames": 1515,
+        "src": "episodes/ep01_xseed4000/assets/images/scene_05_dusk.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.06,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "LIVING UNITS",
+          "title": "DISTRICTS IN THE SKY",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 40%"
+          },
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.16,
+            "scaleTo": 1.1,
+            "panX": 40,
+            "panY": 20,
+            "origin": "50% 65%"
+          },
+          {
+            "durationInFrames": 390,
+            "scaleFrom": 1.05,
+            "scaleTo": 1.12,
+            "panX": -30,
+            "panY": 0,
+            "origin": "50% 50%"
+          }
+        ],
+        "hudWindows": [
+          {
+            "component": "life",
+            "mode": "overlay",
+            "fromSec": 210,
+            "toSec": 225
+          }
+        ]
+      },
+      {
+        "id": "ch03_06",
+        "type": "kenburns",
+        "durationSec": 40,
+        "durationInFrames": 1200,
+        "src": "episodes/ep01_xseed4000/assets/images/ch01_06_ch1_outro_mist.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.06,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "THE QUESTION",
+          "title": "CAN IT LIVE?",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 410,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 410,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 40%"
+          },
+          {
+            "durationInFrames": 410,
+            "scaleFrom": 1.16,
+            "scaleTo": 1.1,
+            "panX": 40,
+            "panY": 20,
+            "origin": "50% 65%"
           }
         ]
       }

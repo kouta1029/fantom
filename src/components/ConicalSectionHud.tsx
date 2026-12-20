@@ -1,5 +1,6 @@
 import React from "react";
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
+import type {HudMode} from "../types/timeline";
 
 /**
  * Conical cross-section HUD for ch02_01..03 (5:00-7:30): SVG cone
@@ -9,12 +10,16 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
  * a slow dash flow; phase emphasis: 1 = silhouette/labels build-up,
  * 2 = load path, 3 = sea base / caisson ticks under the base line.
  * Plate rgba(8,12,18,0.76), text #F1F5F9, base lines #64748B, accent
- * #38BDF8 only, no glow. Scene-local frame (mounted in a Sequence).
+ * #38BDF8 only, no glow. Window-local frame (mounted in a Sequence
+ * spanning its hudWindow). mode "full" centres the plate at 1.22x over
+ * a darkened background (backdrop rendered by DiagramWindows);
+ * "overlay" is the right-side plate with a 10px entry/exit slide.
  */
 export const ConicalSectionHud: React.FC<{
   durationInFrames: number;
   phase?: 1 | 2 | 3;
-}> = ({durationInFrames, phase = 1}) => {
+  mode?: HudMode;
+}> = ({durationInFrames, phase = 1, mode = "overlay"}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const draw = spring({
@@ -29,6 +34,16 @@ export const ConicalSectionHud: React.FC<{
     [0, 1, 1, 0],
     {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
   );
+  // Overlay entry/exit slide (~10px); full mode stays centred.
+  const slideX =
+    mode === "overlay"
+      ? interpolate(
+          frame,
+          [0, 24, Math.max(25, durationInFrames - 24), durationInFrames],
+          [10, 0, 0, 10],
+          {extrapolateLeft: "clamp", extrapolateRight: "clamp"},
+        )
+      : 0;
   const labelOpacity = interpolate(frame, [55, 95], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -73,8 +88,13 @@ export const ConicalSectionHud: React.FC<{
     <div
       style={{
         position: "absolute",
-        right: 96,
-        top: 150,
+        ...(mode === "full"
+          ? {
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%) scale(1.22)",
+            }
+          : {right: 96, top: 150, transform: `translateX(${slideX}px)`}),
         width: 620,
         opacity,
         pointerEvents: "none",

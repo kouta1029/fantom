@@ -13,8 +13,10 @@ import {timeline} from "./Documentary";
 import {duckedBgmVolume, netFrames, sceneStartFrames} from "./utils/timing";
 import {FilmGradeOverlay} from "./components/FilmGradeOverlay";
 import {KenBurnsScene} from "./components/KenBurnsScene";
-import {ConicalSectionHud} from "./components/ConicalSectionHud";
-import {ZoningHud} from "./components/ZoningHud";
+import {
+  DiagramWindows,
+  isFullDiagramActive,
+} from "./components/DiagramWindows";
 import {UniversalHUD} from "./components/UniversalHUD";
 
 /**
@@ -27,9 +29,14 @@ import {UniversalHUD} from "./components/UniversalHUD";
  * BGM is the intro 90s asset looped, ducked by
  * chapter2.audioDucking.segments. Section 01 has no dedicated still:
  * the blueprint detail image (ch02_05) is reused darkened by the title
- * card + ConicalSectionHud build-up. ConicalSectionHud on sections
- * 01-03, ZoningHud on 04-05. Speech ends 289.529s; picture fades to
- * black over 295-300s into Chapter 3 (BGM keeps playing).
+ * card background. Diagrams use the hybrid 3-mode schedule
+ * (scene.hudWindows, chapter-relative seconds): section full 8-20s,
+ * section overlay 55-67s / 110-122s, zoning overlay 168-186s
+ * (clouds peak only); none after 210s (wind/material + blueprint
+ * tail are picture-only). BGM is the seamless bgmLoop asset.
+ * Speech ends 289.529s (verified: last segment ends 289.477s, tail
+ * decays, no truncation); picture fades to black over 295-300s into
+ * Chapter 3 (BGM keeps playing).
  */
 export const Chapter2: React.FC = () => {
   const {chapter2, transitionFrames, filmGrade, audio} = timeline;
@@ -80,8 +87,9 @@ export const Chapter2: React.FC = () => {
         grainOpacity={filmGrade.grainOpacity}
       />
 
-      {scenes.map((scene, i) => {
-        // Scene 1 HUD waits for the title card to clear (75f).
+      {!isFullDiagramActive(scenes, frame, timeline.fps)
+        ? scenes.map((scene, i) => {
+            // Scene 1 HUD waits for the title card to clear (75f).
         const from = starts[i] + (i === 0 ? 75 : 0);
         const until = i + 1 < scenes.length ? starts[i + 1] : total;
         const dur = until - from;
@@ -98,18 +106,14 @@ export const Chapter2: React.FC = () => {
               plateOpacityBright={filmGrade.hudPlateOpacityBright}
               plateOpacityDark={filmGrade.hudPlateOpacityDark}
             />
-            {scene.hudOverlay === "section" ? (
-              <ConicalSectionHud
-                durationInFrames={dur}
-                phase={(i + 1) as 1 | 2 | 3}
-              />
-            ) : null}
-            {scene.hudOverlay === "zoning" ? (
-              <ZoningHud durationInFrames={dur} />
-            ) : null}
           </Sequence>
-        );
-      })}
+            );
+          })
+        : null}
+
+      {/* Hybrid diagram windows; full mode covers the scene HUD plate
+          via the dark backdrop + centred diagram. */}
+      <DiagramWindows scenes={scenes} fps={timeline.fps} />
 
       {/* Chapter title card over the 1.5s head silence. */}
       <AbsoluteFill
@@ -167,9 +171,9 @@ export const Chapter2: React.FC = () => {
       {chapter2.audio.narrationJa.status !== "missing" ? (
         <Audio src={staticFile(chapter2.audio.narrationJa.path)} />
       ) : null}
-      {audio.bgm.status !== "missing" ? (
+      {audio.bgmLoop.status !== "missing" ? (
         <Audio
-          src={staticFile(audio.bgm.path)}
+          src={staticFile(audio.bgmLoop.path)}
           loop
           volume={(f) =>
             duckedBgmVolume(f, timeline.fps, chapter2.audioDucking, "ja")
