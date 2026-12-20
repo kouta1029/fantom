@@ -623,28 +623,28 @@
           "endSec": 64.912
         },
         {
-          "startSec": 65.297,
-          "endSec": 70.062
+          "startSec": 65.34,
+          "endSec": 70.147
         },
         {
-          "startSec": 70.626,
-          "endSec": 72.739
+          "startSec": 70.712,
+          "endSec": 72.824
         },
         {
-          "startSec": 73.191,
-          "endSec": 76.53
+          "startSec": 73.276,
+          "endSec": 76.615
         },
         {
-          "startSec": 77.195,
-          "endSec": 78.135
+          "startSec": 77.281,
+          "endSec": 78.22
         },
         {
-          "startSec": 78.561,
-          "endSec": 82.012
+          "startSec": 78.647,
+          "endSec": 82.098
         },
         {
-          "startSec": 82.653,
-          "endSec": 86.398
+          "startSec": 82.738,
+          "endSec": 86.484
         },
         {
           "startSec": 90.094,
@@ -784,7 +784,7 @@
         },
         {
           "startSec": 190.301,
-          "endSec": 191.792
+          "endSec": 191.793
         },
         {
           "startSec": 192.215,
@@ -901,28 +901,28 @@
             "endSec": 64.912
           },
           {
-            "startSec": 65.297,
-            "endSec": 70.062
+            "startSec": 65.34,
+            "endSec": 70.147
           },
           {
-            "startSec": 70.626,
-            "endSec": 72.739
+            "startSec": 70.712,
+            "endSec": 72.824
           },
           {
-            "startSec": 73.191,
-            "endSec": 76.53
+            "startSec": 73.276,
+            "endSec": 76.615
           },
           {
-            "startSec": 77.195,
-            "endSec": 78.135
+            "startSec": 77.281,
+            "endSec": 78.22
           },
           {
-            "startSec": 78.561,
-            "endSec": 82.012
+            "startSec": 78.647,
+            "endSec": 82.098
           },
           {
-            "startSec": 82.653,
-            "endSec": 86.398
+            "startSec": 82.738,
+            "endSec": 86.484
           },
           {
             "startSec": 90.094,
@@ -1062,7 +1062,7 @@
           },
           {
             "startSec": 190.301,
-            "endSec": 191.792
+            "endSec": 191.793
           },
           {
             "startSec": 192.215,
@@ -1156,7 +1156,32 @@
           "eyebrow": "X-SEED 4000 / 800 FLOORS",
           "title": "A VERTICAL CITY",
           "tone": "bright"
-        }
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.07,
+            "panX": -10,
+            "panY": 8
+          },
+          {
+            "durationInFrames": 470,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 6,
+            "panY": 52,
+            "origin": "50% 38%"
+          },
+          {
+            "durationInFrames": 460,
+            "scaleFrom": 1.2,
+            "scaleTo": 1.13,
+            "panX": 44,
+            "panY": -16,
+            "origin": "46% 42%"
+          }
+        ]
       },
       {
         "id": "ch01_05",
@@ -1189,7 +1214,32 @@
           "eyebrow": "THE QUESTION",
           "title": "CAN IT STAND?",
           "tone": "dark"
-        }
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 315,
+            "scaleFrom": 1.02,
+            "scaleTo": 1.09,
+            "panX": -14,
+            "panY": 6
+          },
+          {
+            "durationInFrames": 315,
+            "scaleFrom": 1.13,
+            "scaleTo": 1.24,
+            "panX": 26,
+            "panY": 20,
+            "origin": "55% 68%"
+          },
+          {
+            "durationInFrames": 300,
+            "scaleFrom": 1.24,
+            "scaleTo": 1.27,
+            "panX": 10,
+            "panY": 4,
+            "origin": "55% 68%"
+          }
+        ]
       }
     ]
   }

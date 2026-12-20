@@ -8,11 +8,17 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
  * labels on a plate at bottom-left (left:112, bottom:96). Restrained
  * draw-in via spring/interpolate; a very slow ring pulse keeps the
  * tail slack (ch01_05 ~6.6s) alive without neon glow. Mounted inside
- * a scene-length Sequence (scene-local frame).
+ * a scene-length Sequence (scene-local frame). variant="second"
+ * (ch01_05) enlarges the rings (outer r 390, centre 1260/500), moves
+ * the label plate to bottom-right and stretches the scale bar.
  */
-export const TokyoBayOverlayHud: React.FC<{durationInFrames: number}> = ({
-  durationInFrames,
-}) => {
+export const TokyoBayOverlayHud: React.FC<{
+  durationInFrames: number;
+  /** "second" (ch01_05): larger rings + label plate bottom-right, so the
+   * repeat appearance does not look identical to ch01_02. */
+  variant?: "first" | "second";
+}> = ({durationInFrames, variant = "first"}) => {
+  const second = variant === "second";
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const draw = spring({
@@ -29,9 +35,9 @@ export const TokyoBayOverlayHud: React.FC<{durationInFrames: number}> = ({
   );
   // Slow breathing pulse on the outer ring (period ~8s, +-1.5% radius).
   const pulse = 1 + 0.015 * Math.sin((frame / fps) * ((2 * Math.PI) / 8));
-  const cx = 1330;
-  const cy = 560;
-  const radii = [82, 165, 248, 330];
+  const cx = second ? 1260 : 1330;
+  const cy = second ? 500 : 560;
+  const radii = second ? [97, 195, 293, 390] : [82, 165, 248, 330];
   const labelOpacity = interpolate(frame, [50, 85], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -99,8 +105,8 @@ export const TokyoBayOverlayHud: React.FC<{durationInFrames: number}> = ({
       <div
         style={{
           position: "absolute",
-          left: 112,
-          bottom: 96,
+          ...(second ? {right: 112} : {left: 112}),
+          bottom: second ? 72 : 96,
           opacity: labelOpacity,
           backgroundColor: "rgba(8, 12, 18, 0.76)",
           backdropFilter: "blur(8px)",
@@ -133,7 +139,7 @@ export const TokyoBayOverlayHud: React.FC<{durationInFrames: number}> = ({
           高さ：4,000 m（富士山 +224 m）
         </div>
         {/* scale bar: 480px = 6 km */}
-        <div style={{marginTop: 22, width: 480}}>
+        <div style={{marginTop: 22, width: second ? 560 : 480}}>
           <div style={{position: "relative", height: 10}}>
             <div
               style={{
@@ -145,7 +151,7 @@ export const TokyoBayOverlayHud: React.FC<{durationInFrames: number}> = ({
                 backgroundColor: "#94A3B8",
               }}
             />
-            {[0, 240, 480].map((x) => (
+            {(second ? [0, 280, 560] : [0, 240, 480]).map((x) => (
               <div
                 key={x}
                 style={{

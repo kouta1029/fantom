@@ -122,9 +122,25 @@ export type SceneData =
   | WipeSceneData
   | KenBurnsSceneData;
 
+/** One sub-cut inside a chapter scene (same still, different crop/move).
+ * Gross durations sum to scene.durationInFrames + 15f x (n-1) so the
+ * 15f crossfades between sub-cuts keep the net scene duration exact. */
+export interface SubCutData {
+  durationInFrames: number;
+  scaleFrom: number;
+  scaleTo: number;
+  panX: number;
+  panY: number;
+  /** CSS transform-origin, e.g. "50% 35%" biases the crop upward. */
+  origin?: string;
+}
+
 export interface ChapterSceneData extends KenBurnsSceneData {
   /** Extra HUD overlay for this scene, if any. */
   hudOverlay?: "bay" | "timeline";
+  /** Optional 10-15s sub-cuts (ch01_04 / ch01_06) replacing the single
+   * slow kenburns move; crossfaded at 15f inside the scene. */
+  subCuts?: SubCutData[];
 }
 
 export interface Chapter1Data {

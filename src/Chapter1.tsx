@@ -99,7 +99,10 @@ export const Chapter1: React.FC = () => {
               <TimelineHud durationInFrames={dur} />
             ) : null}
             {scene.hudOverlay === "bay" ? (
-              <TokyoBayOverlayHud durationInFrames={dur} />
+              <TokyoBayOverlayHud
+                durationInFrames={dur}
+                variant={scene.id === "ch01_05" ? "second" : "first"}
+              />
             ) : null}
           </Sequence>
         );

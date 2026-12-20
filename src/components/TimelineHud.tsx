@@ -6,7 +6,7 @@ const NODES = [
   {label: "1989–1995頃", text: "高さ1,000m超の超々高層構想が相次ぐ"},
   {
     label: "X-Seed 4000",
-    text: "高さ4,000m / 800階層 / 50万〜100万人規模",
+    text: "高さ4,000m / 800階層 / 50万〜100万人",
   },
 ] as const;
 
@@ -115,10 +115,11 @@ export const TimelineHud: React.FC<{durationInFrames: number}> = ({
             </div>
             <div
               style={{
-                fontSize: 24,
+                fontSize: 22,
                 fontWeight: 500,
                 marginTop: 8,
                 lineHeight: 1.45,
+                whiteSpace: "nowrap",
                 textShadow: "0 1px 10px rgba(0, 0, 0, 0.85)",
               }}
             >
