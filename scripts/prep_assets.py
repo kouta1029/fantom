@@ -74,6 +74,13 @@ IMAGES = [
     "ch01_04_skyscraper_lowangle",
     "ch01_05_empty_bay_horizon",
     "ch01_06_ch1_outro_mist",
+    # Chapter 2 stills (5:00-10:00, uploaded 2026-12-20; numbering is
+    # offset by one vs sections: ch02_01 image plays in section 02, etc.)
+    "ch02_01_truss_closeup",
+    "ch02_02_sea_base_caisson",
+    "ch02_03_upper_clouds",
+    "ch02_04_wind_truss_view",
+    "ch02_05_blueprint_detail",
 ]
 # clip stem -> target duration in seconds (matches timeline allocation)
 CLIPS = {
@@ -122,6 +129,11 @@ PALETTES = {
     "ch01_04_skyscraper_lowangle": ("0x1c2733", "0x9db4c6"),
     "ch01_05_empty_bay_horizon": ("0x33424d", "0xb9c9d1"),
     "ch01_06_ch1_outro_mist": ("0x232d36", "0x93a7b4"),
+    "ch02_01_truss_closeup": ("0x27313a", "0x8fa3b0"),
+    "ch02_02_sea_base_caisson": ("0x2c383e", "0x9db0b4"),
+    "ch02_03_upper_clouds": ("0x36434e", "0xc3d2da"),
+    "ch02_04_wind_truss_view": ("0x232e36", "0x93a9b6"),
+    "ch02_05_blueprint_detail": ("0x2e3d4d", "0xa9c2d4"),
 }
 
 # Japanese narration, per-scene WAVs (raw/audio/ja/scene_01.wav..scene_05.wav,
@@ -145,6 +157,17 @@ NARRATION_JA_SCENE_STEMS = [f"scene_0{i}" for i in range(1, 6)]
 CH01_NARRATION_OFFSETS_SEC = [1.5, 17.981, 50.328, 90.0, 135.0, 180.0]
 CH01_NARRATION_STEMS = [f"ch01_0{i}" for i in range(1, 7)]
 CH01_SECONDS = 210.0
+
+# Chapter 2 narration V2 (raw/audio/ja/ch02_01.wav..ch02_06.wav, VOICEVOX
+# 青山龍星, 1,501 chars, speech 249.59s, silence ~50.4s in the 300s slot).
+# Speech starts chapter-relative 1.5/40/95/150/210/265s (slots
+# 40/55/55/60/55/35s), last speech ends 289.529s. Assembled onto a
+# 300.0s track, loudnorm -14 LUFS, segments ->
+# timeline.chapter2.audioDucking.segments. 外殻 is read がいかく in the
+# synthesis text; no titanium-alloy / damping-device claims in script.
+CH02_NARRATION_OFFSETS_SEC = [1.5, 40.0, 95.0, 150.0, 210.0, 265.0]
+CH02_NARRATION_STEMS = [f"ch02_0{i}" for i in range(1, 7)]
+CH02_SECONDS = 300.0
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
 CLIP_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
@@ -715,7 +738,7 @@ def main() -> int:
                 "narrationJa", raw / "audio" / "ja", None,
                 pub / "audio" / "ja" / "narration_ja.wav", -14, "narration",
                 "narration_ja", exact_seconds=90.0, speech=True,
-                exclude_stems=set(NARRATION_JA_SCENE_STEMS) | set(CH01_NARRATION_STEMS),
+                exclude_stems=set(NARRATION_JA_SCENE_STEMS) | set(CH01_NARRATION_STEMS) | set(CH02_NARRATION_STEMS),
             )
         do_audio(
             "narrationEn", raw / "audio" / "en", None,
@@ -787,6 +810,68 @@ def main() -> int:
         record(
             "narration_ch01_ja", ch01_status,
             ch01_note + f"; {len(ch01_segs)} speech segments", ch01_dest,
+        )
+
+        # Chapter 2 narration: ch02_01..06.wav at chapter offsets ->
+        # narration_ch02_ja.wav (300.0s, -14 LUFS), segments to
+        # timeline.chapter2.audioDucking (intro/chapter1 untouched).
+        ch02_srcs = [
+            find_raw(raw / "audio" / "ja", stem, AUDIO_EXTS)
+            for stem in CH02_NARRATION_STEMS
+        ]
+        ch02_dest = pub / "audio" / "ja" / "narration_ch02_ja.wav"
+        chapter2 = timeline.setdefault("chapter2", {})
+        ch02_audio = chapter2.setdefault("audio", {}).setdefault(
+            "narrationJa",
+            {
+                "path": f"episodes/{ep}/assets/audio/ja/narration_ch02_ja.wav",
+                "targetLufs": -14,
+                "status": "placeholder",
+                "durationSeconds": None,
+                "segments": [],
+            },
+        )
+        if all(ch02_srcs):
+            assembled = tmp / "narration_ch02_assembled.wav"
+            assemble_scene_narration(
+                [p for p in ch02_srcs if p is not None],
+                assembled,
+                offsets=CH02_NARRATION_OFFSETS_SEC,
+                total_seconds=CH02_SECONDS,
+            )
+            loudnorm(assembled, ch02_dest, -14, exact_seconds=CH02_SECONDS)
+            ch02_status = "real"
+            ch02_note = (
+                "assembled from raw/audio/ja/ch02_01..06.wav at offsets "
+                + "/".join(str(o) for o in CH02_NARRATION_OFFSETS_SEC)
+                + "s + loudnorm -14 LUFS"
+            )
+        elif ch02_dest.exists():
+            ch02_status, ch02_note = (
+                "placeholder", "raw missing; existing placeholder kept"
+            )
+        else:
+            ph = tmp / "ch02_narration_src.wav"
+            placeholder_audio("narration", ph, tmp)
+            loudnorm(ph, ch02_dest, -14, exact_seconds=CH02_SECONDS)
+            ch02_status, ch02_note = (
+                "placeholder",
+                "raw missing; placeholder generated + loudnorm -14 LUFS",
+            )
+        ch02_dur = probe_duration(ch02_dest)
+        ch02_segs = (
+            speech_segments(ch02_dest, ch02_dur)
+            if ch02_status == "real" else []
+        )
+        ch02_audio.update(
+            status=ch02_status, durationSeconds=ch02_dur, segments=ch02_segs
+        )
+        chapter2.setdefault("audioDucking", {}).update(
+            segments=ch02_segs, segmentsEn=[]
+        )
+        record(
+            "narration_ch02_ja", ch02_status,
+            ch02_note + f"; {len(ch02_segs)} speech segments", ch02_dest,
         )
 
         # bay wind SE: prefer extraction from scene_01a_tiltup raw audio,

@@ -528,6 +528,36 @@
       "kind": "image",
       "status": "real",
       "durationSeconds": null
+    },
+    "ch02_01_truss_closeup": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch02_01_truss_closeup.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch02_02_sea_base_caisson": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch02_02_sea_base_caisson.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch02_03_upper_clouds": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch02_03_upper_clouds.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch02_04_wind_truss_view": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch02_04_wind_truss_view.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
+    },
+    "ch02_05_blueprint_detail": {
+      "path": "episodes/ep01_xseed4000/assets/images/ch02_05_blueprint_detail.png",
+      "kind": "image",
+      "status": "real",
+      "durationSeconds": null
     }
   },
   "chapter1": {
@@ -1238,6 +1268,1013 @@
             "panX": 10,
             "panY": 4,
             "origin": "55% 68%"
+          }
+        ]
+      }
+    ]
+  },
+  "chapter2": {
+    "title": "第2章",
+    "subtitle": "骨格と、重さと風",
+    "durationSec": 300.0,
+    "durationInFrames": 9000,
+    "audioDucking": {
+      "enabled": true,
+      "bgmBaseGain": 0.85,
+      "bgmDuckGain": 0.32,
+      "attackFrames": 8,
+      "releaseFrames": 18,
+      "segments": [
+        {
+          "startSec": 1.57,
+          "endSec": 2.495
+        },
+        {
+          "startSec": 2.904,
+          "endSec": 5.785
+        },
+        {
+          "startSec": 6.351,
+          "endSec": 7.658
+        },
+        {
+          "startSec": 8.185,
+          "endSec": 11.322
+        },
+        {
+          "startSec": 11.966,
+          "endSec": 12.361
+        },
+        {
+          "startSec": 12.944,
+          "endSec": 17.357
+        },
+        {
+          "startSec": 18.0,
+          "endSec": 19.298
+        },
+        {
+          "startSec": 19.891,
+          "endSec": 20.412
+        },
+        {
+          "startSec": 20.816,
+          "endSec": 21.218
+        },
+        {
+          "startSec": 21.842,
+          "endSec": 25.644
+        },
+        {
+          "startSec": 26.002,
+          "endSec": 28.275
+        },
+        {
+          "startSec": 28.893,
+          "endSec": 32.243
+        },
+        {
+          "startSec": 32.91,
+          "endSec": 35.186
+        },
+        {
+          "startSec": 35.629,
+          "endSec": 38.698
+        },
+        {
+          "startSec": 40.069,
+          "endSec": 42.135
+        },
+        {
+          "startSec": 42.712,
+          "endSec": 45.606
+        },
+        {
+          "startSec": 46.211,
+          "endSec": 46.745
+        },
+        {
+          "startSec": 47.15,
+          "endSec": 50.399
+        },
+        {
+          "startSec": 50.99,
+          "endSec": 51.589
+        },
+        {
+          "startSec": 52.016,
+          "endSec": 53.566
+        },
+        {
+          "startSec": 54.0,
+          "endSec": 56.966
+        },
+        {
+          "startSec": 57.593,
+          "endSec": 59.166
+        },
+        {
+          "startSec": 59.776,
+          "endSec": 62.498
+        },
+        {
+          "startSec": 62.994,
+          "endSec": 66.148
+        },
+        {
+          "startSec": 66.546,
+          "endSec": 68.849
+        },
+        {
+          "startSec": 69.45,
+          "endSec": 72.348
+        },
+        {
+          "startSec": 73.068,
+          "endSec": 75.964
+        },
+        {
+          "startSec": 76.597,
+          "endSec": 79.497
+        },
+        {
+          "startSec": 79.944,
+          "endSec": 83.942
+        },
+        {
+          "startSec": 95.067,
+          "endSec": 96.407
+        },
+        {
+          "startSec": 96.759,
+          "endSec": 98.91
+        },
+        {
+          "startSec": 99.517,
+          "endSec": 102.971
+        },
+        {
+          "startSec": 103.609,
+          "endSec": 104.999
+        },
+        {
+          "startSec": 105.375,
+          "endSec": 108.805
+        },
+        {
+          "startSec": 109.433,
+          "endSec": 109.809
+        },
+        {
+          "startSec": 110.262,
+          "endSec": 110.817
+        },
+        {
+          "startSec": 111.258,
+          "endSec": 112.998
+        },
+        {
+          "startSec": 113.642,
+          "endSec": 115.078
+        },
+        {
+          "startSec": 115.514,
+          "endSec": 118.831
+        },
+        {
+          "startSec": 119.245,
+          "endSec": 122.191
+        },
+        {
+          "startSec": 122.844,
+          "endSec": 127.213
+        },
+        {
+          "startSec": 127.628,
+          "endSec": 130.857
+        },
+        {
+          "startSec": 131.491,
+          "endSec": 137.716
+        },
+        {
+          "startSec": 138.344,
+          "endSec": 141.266
+        },
+        {
+          "startSec": 141.71,
+          "endSec": 143.713
+        },
+        {
+          "startSec": 150.07,
+          "endSec": 151.446
+        },
+        {
+          "startSec": 151.826,
+          "endSec": 154.734
+        },
+        {
+          "startSec": 155.373,
+          "endSec": 157.367
+        },
+        {
+          "startSec": 157.747,
+          "endSec": 160.43
+        },
+        {
+          "startSec": 161.004,
+          "endSec": 162.972
+        },
+        {
+          "startSec": 163.351,
+          "endSec": 164.994
+        },
+        {
+          "startSec": 165.4,
+          "endSec": 167.449
+        },
+        {
+          "startSec": 167.851,
+          "endSec": 170.434
+        },
+        {
+          "startSec": 171.045,
+          "endSec": 174.229
+        },
+        {
+          "startSec": 174.605,
+          "endSec": 177.274
+        },
+        {
+          "startSec": 177.917,
+          "endSec": 179.608
+        },
+        {
+          "startSec": 180.079,
+          "endSec": 182.826
+        },
+        {
+          "startSec": 183.504,
+          "endSec": 184.123
+        },
+        {
+          "startSec": 184.6,
+          "endSec": 187.346
+        },
+        {
+          "startSec": 187.73,
+          "endSec": 191.24
+        },
+        {
+          "startSec": 191.874,
+          "endSec": 194.686
+        },
+        {
+          "startSec": 195.455,
+          "endSec": 198.338
+        },
+        {
+          "startSec": 210.071,
+          "endSec": 212.642
+        },
+        {
+          "startSec": 213.018,
+          "endSec": 213.98
+        },
+        {
+          "startSec": 214.604,
+          "endSec": 218.055
+        },
+        {
+          "startSec": 218.474,
+          "endSec": 221.836
+        },
+        {
+          "startSec": 222.483,
+          "endSec": 222.99
+        },
+        {
+          "startSec": 223.382,
+          "endSec": 225.041
+        },
+        {
+          "startSec": 225.419,
+          "endSec": 229.46
+        },
+        {
+          "startSec": 230.11,
+          "endSec": 232.108
+        },
+        {
+          "startSec": 232.527,
+          "endSec": 235.354
+        },
+        {
+          "startSec": 235.755,
+          "endSec": 240.132
+        },
+        {
+          "startSec": 240.771,
+          "endSec": 246.58
+        },
+        {
+          "startSec": 247.056,
+          "endSec": 249.578
+        },
+        {
+          "startSec": 250.229,
+          "endSec": 253.704
+        },
+        {
+          "startSec": 254.1,
+          "endSec": 256.298
+        },
+        {
+          "startSec": 265.063,
+          "endSec": 267.214
+        },
+        {
+          "startSec": 267.62,
+          "endSec": 269.193
+        },
+        {
+          "startSec": 269.836,
+          "endSec": 270.914
+        },
+        {
+          "startSec": 271.271,
+          "endSec": 272.909
+        },
+        {
+          "startSec": 273.38,
+          "endSec": 276.671
+        },
+        {
+          "startSec": 277.291,
+          "endSec": 277.996
+        },
+        {
+          "startSec": 278.555,
+          "endSec": 280.597
+        },
+        {
+          "startSec": 281.22,
+          "endSec": 282.194
+        },
+        {
+          "startSec": 282.608,
+          "endSec": 284.648
+        },
+        {
+          "startSec": 285.25,
+          "endSec": 287.021
+        },
+        {
+          "startSec": 287.375,
+          "endSec": 289.477
+        }
+      ],
+      "segmentsEn": []
+    },
+    "audio": {
+      "narrationJa": {
+        "path": "episodes/ep01_xseed4000/assets/audio/ja/narration_ch02_ja.wav",
+        "targetLufs": -14,
+        "status": "real",
+        "durationSeconds": 300.0,
+        "segments": [
+          {
+            "startSec": 1.57,
+            "endSec": 2.495
+          },
+          {
+            "startSec": 2.904,
+            "endSec": 5.785
+          },
+          {
+            "startSec": 6.351,
+            "endSec": 7.658
+          },
+          {
+            "startSec": 8.185,
+            "endSec": 11.322
+          },
+          {
+            "startSec": 11.966,
+            "endSec": 12.361
+          },
+          {
+            "startSec": 12.944,
+            "endSec": 17.357
+          },
+          {
+            "startSec": 18.0,
+            "endSec": 19.298
+          },
+          {
+            "startSec": 19.891,
+            "endSec": 20.412
+          },
+          {
+            "startSec": 20.816,
+            "endSec": 21.218
+          },
+          {
+            "startSec": 21.842,
+            "endSec": 25.644
+          },
+          {
+            "startSec": 26.002,
+            "endSec": 28.275
+          },
+          {
+            "startSec": 28.893,
+            "endSec": 32.243
+          },
+          {
+            "startSec": 32.91,
+            "endSec": 35.186
+          },
+          {
+            "startSec": 35.629,
+            "endSec": 38.698
+          },
+          {
+            "startSec": 40.069,
+            "endSec": 42.135
+          },
+          {
+            "startSec": 42.712,
+            "endSec": 45.606
+          },
+          {
+            "startSec": 46.211,
+            "endSec": 46.745
+          },
+          {
+            "startSec": 47.15,
+            "endSec": 50.399
+          },
+          {
+            "startSec": 50.99,
+            "endSec": 51.589
+          },
+          {
+            "startSec": 52.016,
+            "endSec": 53.566
+          },
+          {
+            "startSec": 54.0,
+            "endSec": 56.966
+          },
+          {
+            "startSec": 57.593,
+            "endSec": 59.166
+          },
+          {
+            "startSec": 59.776,
+            "endSec": 62.498
+          },
+          {
+            "startSec": 62.994,
+            "endSec": 66.148
+          },
+          {
+            "startSec": 66.546,
+            "endSec": 68.849
+          },
+          {
+            "startSec": 69.45,
+            "endSec": 72.348
+          },
+          {
+            "startSec": 73.068,
+            "endSec": 75.964
+          },
+          {
+            "startSec": 76.597,
+            "endSec": 79.497
+          },
+          {
+            "startSec": 79.944,
+            "endSec": 83.942
+          },
+          {
+            "startSec": 95.067,
+            "endSec": 96.407
+          },
+          {
+            "startSec": 96.759,
+            "endSec": 98.91
+          },
+          {
+            "startSec": 99.517,
+            "endSec": 102.971
+          },
+          {
+            "startSec": 103.609,
+            "endSec": 104.999
+          },
+          {
+            "startSec": 105.375,
+            "endSec": 108.805
+          },
+          {
+            "startSec": 109.433,
+            "endSec": 109.809
+          },
+          {
+            "startSec": 110.262,
+            "endSec": 110.817
+          },
+          {
+            "startSec": 111.258,
+            "endSec": 112.998
+          },
+          {
+            "startSec": 113.642,
+            "endSec": 115.078
+          },
+          {
+            "startSec": 115.514,
+            "endSec": 118.831
+          },
+          {
+            "startSec": 119.245,
+            "endSec": 122.191
+          },
+          {
+            "startSec": 122.844,
+            "endSec": 127.213
+          },
+          {
+            "startSec": 127.628,
+            "endSec": 130.857
+          },
+          {
+            "startSec": 131.491,
+            "endSec": 137.716
+          },
+          {
+            "startSec": 138.344,
+            "endSec": 141.266
+          },
+          {
+            "startSec": 141.71,
+            "endSec": 143.713
+          },
+          {
+            "startSec": 150.07,
+            "endSec": 151.446
+          },
+          {
+            "startSec": 151.826,
+            "endSec": 154.734
+          },
+          {
+            "startSec": 155.373,
+            "endSec": 157.367
+          },
+          {
+            "startSec": 157.747,
+            "endSec": 160.43
+          },
+          {
+            "startSec": 161.004,
+            "endSec": 162.972
+          },
+          {
+            "startSec": 163.351,
+            "endSec": 164.994
+          },
+          {
+            "startSec": 165.4,
+            "endSec": 167.449
+          },
+          {
+            "startSec": 167.851,
+            "endSec": 170.434
+          },
+          {
+            "startSec": 171.045,
+            "endSec": 174.229
+          },
+          {
+            "startSec": 174.605,
+            "endSec": 177.274
+          },
+          {
+            "startSec": 177.917,
+            "endSec": 179.608
+          },
+          {
+            "startSec": 180.079,
+            "endSec": 182.826
+          },
+          {
+            "startSec": 183.504,
+            "endSec": 184.123
+          },
+          {
+            "startSec": 184.6,
+            "endSec": 187.346
+          },
+          {
+            "startSec": 187.73,
+            "endSec": 191.24
+          },
+          {
+            "startSec": 191.874,
+            "endSec": 194.686
+          },
+          {
+            "startSec": 195.455,
+            "endSec": 198.338
+          },
+          {
+            "startSec": 210.071,
+            "endSec": 212.642
+          },
+          {
+            "startSec": 213.018,
+            "endSec": 213.98
+          },
+          {
+            "startSec": 214.604,
+            "endSec": 218.055
+          },
+          {
+            "startSec": 218.474,
+            "endSec": 221.836
+          },
+          {
+            "startSec": 222.483,
+            "endSec": 222.99
+          },
+          {
+            "startSec": 223.382,
+            "endSec": 225.041
+          },
+          {
+            "startSec": 225.419,
+            "endSec": 229.46
+          },
+          {
+            "startSec": 230.11,
+            "endSec": 232.108
+          },
+          {
+            "startSec": 232.527,
+            "endSec": 235.354
+          },
+          {
+            "startSec": 235.755,
+            "endSec": 240.132
+          },
+          {
+            "startSec": 240.771,
+            "endSec": 246.58
+          },
+          {
+            "startSec": 247.056,
+            "endSec": 249.578
+          },
+          {
+            "startSec": 250.229,
+            "endSec": 253.704
+          },
+          {
+            "startSec": 254.1,
+            "endSec": 256.298
+          },
+          {
+            "startSec": 265.063,
+            "endSec": 267.214
+          },
+          {
+            "startSec": 267.62,
+            "endSec": 269.193
+          },
+          {
+            "startSec": 269.836,
+            "endSec": 270.914
+          },
+          {
+            "startSec": 271.271,
+            "endSec": 272.909
+          },
+          {
+            "startSec": 273.38,
+            "endSec": 276.671
+          },
+          {
+            "startSec": 277.291,
+            "endSec": 277.996
+          },
+          {
+            "startSec": 278.555,
+            "endSec": 280.597
+          },
+          {
+            "startSec": 281.22,
+            "endSec": 282.194
+          },
+          {
+            "startSec": 282.608,
+            "endSec": 284.648
+          },
+          {
+            "startSec": 285.25,
+            "endSec": 287.021
+          },
+          {
+            "startSec": 287.375,
+            "endSec": 289.477
+          }
+        ]
+      }
+    },
+    "scenes": [
+      {
+        "id": "ch02_01",
+        "type": "kenburns",
+        "durationSec": 40,
+        "durationInFrames": 1215,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_05_blueprint_detail.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "STRUCTURE / 4,000 m",
+          "title": "WHY A CONE?",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 415,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 415,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.18,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 40%"
+          },
+          {
+            "durationInFrames": 415,
+            "scaleFrom": 1.14,
+            "scaleTo": 1.2,
+            "panX": 40,
+            "panY": 20,
+            "origin": "50% 85%"
+          }
+        ],
+        "hudOverlay": "section"
+      },
+      {
+        "id": "ch02_02",
+        "type": "kenburns",
+        "durationSec": 55,
+        "durationInFrames": 1665,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_01_truss_closeup.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "EXOSKELETON / TRUSS",
+          "title": "53° LOAD PATH",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.07,
+            "panX": 30,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": -40,
+            "panY": -20,
+            "origin": "60% 45%"
+          },
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.14,
+            "scaleTo": 1.2,
+            "panX": 0,
+            "panY": 30,
+            "origin": "55% 70%"
+          },
+          {
+            "durationInFrames": 420,
+            "scaleFrom": 1.18,
+            "scaleTo": 1.12,
+            "panX": -30,
+            "panY": 0,
+            "origin": "50% 50%"
+          }
+        ],
+        "hudOverlay": "section"
+      },
+      {
+        "id": "ch02_03",
+        "type": "kenburns",
+        "durationSec": 55,
+        "durationInFrames": 1665,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_02_sea_base_caisson.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "SEA BASE / Ø 6 km",
+          "title": "CAISSON FOUNDATION",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": -30,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.08,
+            "scaleTo": 1.15,
+            "panX": 40,
+            "panY": 20,
+            "origin": "65% 65%"
+          },
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.12,
+            "scaleTo": 1.19,
+            "panX": -40,
+            "panY": 0,
+            "origin": "40% 55%"
+          },
+          {
+            "durationInFrames": 420,
+            "scaleFrom": 1.16,
+            "scaleTo": 1.1,
+            "panX": 0,
+            "panY": -20,
+            "origin": "50% 45%"
+          }
+        ],
+        "hudOverlay": "section"
+      },
+      {
+        "id": "ch02_04",
+        "type": "kenburns",
+        "durationSec": 60,
+        "durationInFrames": 1815,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_03_upper_clouds.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "800 FLOORS",
+          "title": "VERTICAL ZONING",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.06,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.08,
+            "scaleTo": 1.15,
+            "panX": 0,
+            "panY": -30,
+            "origin": "50% 35%"
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.14,
+            "scaleTo": 1.2,
+            "panX": -40,
+            "panY": 0,
+            "origin": "45% 55%"
+          },
+          {
+            "durationInFrames": 465,
+            "scaleFrom": 1.18,
+            "scaleTo": 1.12,
+            "panX": 30,
+            "panY": 20,
+            "origin": "50% 60%"
+          }
+        ],
+        "hudOverlay": "zoning"
+      },
+      {
+        "id": "ch02_05",
+        "type": "kenburns",
+        "durationSec": 55,
+        "durationInFrames": 1665,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_04_wind_truss_view.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "WIND & SWAY",
+          "title": "AT 4,000 m",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.0,
+            "scaleTo": 1.07,
+            "panX": 0,
+            "panY": -20
+          },
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.1,
+            "scaleTo": 1.17,
+            "panX": 30,
+            "panY": -30,
+            "origin": "50% 35%"
+          },
+          {
+            "durationInFrames": 430,
+            "scaleFrom": 1.15,
+            "scaleTo": 1.21,
+            "panX": -30,
+            "panY": 0,
+            "origin": "45% 45%"
+          },
+          {
+            "durationInFrames": 420,
+            "scaleFrom": 1.19,
+            "scaleTo": 1.13,
+            "panX": 0,
+            "panY": 20,
+            "origin": "50% 55%"
+          }
+        ],
+        "hudOverlay": "zoning"
+      },
+      {
+        "id": "ch02_06",
+        "type": "kenburns",
+        "durationSec": 35,
+        "durationInFrames": 1050,
+        "src": "episodes/ep01_xseed4000/assets/images/ch02_05_blueprint_detail.png",
+        "scaleFrom": 1.0,
+        "scaleTo": 1.05,
+        "panX": 0,
+        "panY": 0,
+        "hud": {
+          "eyebrow": "THE QUESTION",
+          "title": "A CITY INSIDE?",
+          "tone": "bright"
+        },
+        "subCuts": [
+          {
+            "durationInFrames": 360,
+            "scaleFrom": 1.05,
+            "scaleTo": 1.12,
+            "panX": 0,
+            "panY": 0
+          },
+          {
+            "durationInFrames": 360,
+            "scaleFrom": 1.14,
+            "scaleTo": 1.22,
+            "panX": 0,
+            "panY": -20,
+            "origin": "50% 45%"
+          },
+          {
+            "durationInFrames": 360,
+            "scaleFrom": 1.2,
+            "scaleTo": 1.26,
+            "panX": 20,
+            "panY": 10,
+            "origin": "50% 60%"
           }
         ]
       }

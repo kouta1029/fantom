@@ -137,7 +137,7 @@ export interface SubCutData {
 
 export interface ChapterSceneData extends KenBurnsSceneData {
   /** Extra HUD overlay for this scene, if any. */
-  hudOverlay?: "bay" | "timeline";
+  hudOverlay?: "bay" | "timeline" | "section" | "zoning";
   /** Optional 10-15s sub-cuts (ch01_04 / ch01_06) replacing the single
    * slow kenburns move; crossfaded at 15f inside the scene. */
   subCuts?: SubCutData[];
@@ -154,6 +154,9 @@ export interface Chapter1Data {
   };
   scenes: ChapterSceneData[];
 }
+
+/** Chapter 2 (5:00-10:00, 300s) shares the Chapter 1 schema. */
+export type Chapter2Data = Chapter1Data;
 
 export interface Timeline {
   episode: string;
@@ -178,6 +181,7 @@ export interface Timeline {
   };
   assets: Record<string, AssetRef>;
   chapter1: Chapter1Data;
+  chapter2: Chapter2Data;
 }
 
 export type Language = "ja" | "en";
