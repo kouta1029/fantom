@@ -1,0 +1,2 @@
+甲板なし No module named 'OpenEXR'
+CLIP 1-1 240 frames 897.8 s

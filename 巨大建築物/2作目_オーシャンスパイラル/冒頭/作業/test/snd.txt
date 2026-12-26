@@ -1,0 +1,4 @@
+[Parsed_silencedetect_0 @ 000001939f34e1c0] silence_start: 25.528229
+[Parsed_silencedetect_0 @ 000001939f34e1c0] silence_end: 26.004458 | silence_duration: 0.476229
+    I:         -16.6 LUFS
+    Peak:       -2.3 dBFS

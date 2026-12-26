@@ -1,0 +1,1 @@
+CLIP 7-13b 192 frames 710.8 s
