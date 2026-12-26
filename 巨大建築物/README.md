@@ -4,7 +4,7 @@
 - 2作目 オーシャンスパイラル：`2作目_オーシャンスパイラル`
 
 このフォルダには、スクリプト・台本・字幕・サムネイルなど軽いファイルだけを置いています。
-動画・音声・連番画像を含む全体は、リリース [kyodai-kenchiku-assets-v1](https://github.com/kouta1029/fantom/releases/tag/kyodai-kenchiku-assets-v1) にあります。
+動画・音声・連番画像を含む全体は、リリース [kyodai-kenchiku-assets](https://github.com/kouta1029/fantom/releases/tag/kyodai-kenchiku-assets) にあります。
 zipは同じ場所に展開すると元のフォルダ構成に戻ります。大きなファイルは次の名前で単体添付しています。
 
 | 添付名 | 元の場所 |
