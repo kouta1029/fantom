@@ -31,7 +31,7 @@ def desk(lamp=True,sun=1.):
             for i in range(n): a=i/n*6.283;V.append((x0+rr*math.cos(a),y0+rr*math.sin(a),z+.16))
         for j in range(len(pr)-1):
             for i in range(n): Fc.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
-        mesh('sara',V,Fc,'kawa',True);box(x0,y0,0,.028,.028,.16,'lacq');box(x0,y0,0,.14,.14,.014,'lacq');box(x0+.018,y0,.176,.060,.004,.004,'snow')
+        mesh('sara',V,Fc,'kawa',True);box(x0,y0,0,.028,.028,.16,'lacq');box(x0,y0,0,.14,.14,.014,'tsukue');box(x0+.018,y0,.176,.060,.004,.004,'snow')
 def desklight(sun=1.,key=1.,tgt=(0,.2,0)):
     flush();world((.004,.006,.010),(.010,.014,.022),1.);light('w','AREA',(-.3,2.1,1.0),13*sun,(.60,.76,1),1.6,target=(0,.2,0));light('k','AREA',(-1.1,-.3,.9),2.6*key,(1,.70,.42),.28,target=tgt)
 def byobu(u,x,y,z,n=6,w=.62,h=1.72,m='byo',rot=0.,cx=True):
@@ -75,7 +75,7 @@ def build5(k,f,s):
             if k=='iDd': M2=[J[0],LA,LA];p[1][0]=.0+.20*u;p[2][0]=.44-.225*u;p[2][1]+=.02*u;z[2]=.006
             if k=='iDe': M2=[J[0],LA,LA];p[1][0]=.20;p[2][0]=.215;p[2][1]+=.02;z[2]=.006
             for i in range(3): doc(i,*p[i],flip=fl[i],z=z[i],m=M2[i],seed=i+1)
-            desklight();o=camera((0,-.80,.86),(0,.20,.0),34);dof(o,1.35,7.)
+            desklight();o=camera((0,-.74,.80),(0,.19,.0),37);dof(o,1.35,7.)
         if k=='i05': desk(False);doc(0,0,.2,.06,.62,.40,0,m=J[0],seed=2);desklight(.7,.5);o=camera((-.02,-.16,.30),(.02,.22,.0),42);dof(o,.49,3.2)
         if k=='i25': desk(False);doc(0,0,.18,.03,.28,.36,E_(t/2.2),m=LA,seed=3);desklight(.8,.9);o=camera((0,-.52,.62),(0,.19,.05),42);dof(o,.98,5.)
         if k=='i18':   # 軍記物。頁がめくれる
@@ -129,8 +129,8 @@ def build5(k,f,s):
             for i in range(n+1): u,v=i/n,j/n;V.append((u*1.15,.16*math.sin(u*5+v*2.2)*u+.05*math.sin(u*11-v*6)*u,v*3.2))
         for j in range(n):
             for i in range(n): q=j*(n+1)+i;Fc.append((q,q+1,q+n+2,q+n+1))
-        mat('nuno',(.62,.55,.45),.85,var=.12,scale=9,bump=.12);o=mesh('ha',V,Fc,'nuno',True);o.location=(-.5,4,1.2);box(-.53,4,-1,.06,.06,5.6,'wood');box(.05,4,4.42,1.2,.05,.05,'wood');box(.12,3.4,3.02,.62,.02,.62,'black')
-        a=[(math.cos(i/40*6.283),math.sin(i/40*6.283)) for i in range(40)];flush();world((.006,.008,.016),(.02,.016,.02),1.);light('f','AREA',(1.9,2.2,.3),120,(1,.38,.10),.7,target=(0,4,2.4));light('b','AREA',(-3,6,4),30,(.4,.55,1),2.,target=(0,4,3));camera((-.35,-.2,1.5),(.05,4,2.95),40)
+        mat('nuno',(.62,.55,.45),.85,var=.12,scale=9,bump=.12);o=mesh('ha',V,Fc,'nuno',True);o.location=(-.5,4,1.2);box(-.53,4,-1,.06,.06,5.6,'wood');box(.05,4,4.42,1.2,.05,.05,'wood')
+        a=[(math.cos(i/40*6.283),math.sin(i/40*6.283)) for i in range(40)];flush();world((.006,.008,.016),(.02,.016,.02),1.);light('f','AREA',(1.9,2.2,.3),120,(1,.38,.10),.7,target=(0,4,2.4));light('b','AREA',(-3,6,4),30,(.4,.55,1),2.,target=(0,4,3));camera((-.9,-1.6,1.4),(.15,4,2.85),36)
     if k in('i16','j02'):   # 天主の中。手燭を持つ影
         room(6.4,9.,3.1,wall='goldp',floor='lacq',ceil='goldp');tu=-.0 if k=='i16' else 1.0*E_(t/2.6);samurai((.35,4.2,0),.12+tu,1.70,res=.010,wings=True,arms=((.125,-.02,.64),(.13,.17,.60),(-.12,-.01,.64),(-.10,.05,.53)),top=(.02,.018,.02),bot=(.018,.016,.018),seed=2)
         a=.12+tu;c,s_=math.cos(a),math.sin(a);hx,hy=.22,.36;px,py=.35+hx*c-hy*s_,4.2+hx*s_+hy*c;mat('hono',(1,.7,.3),.9,emit=((1,.50,.16),60.));box(px,py,1.02,.09,.09,.012,'bronze' if 'bronze' in M else 'black');box(px,py,1.03,.022,.022,.09,'snow');solid('fl',[(1,0,0,.03,0,0,0,.010,.010,.030)],.004,.003,M['hono'],loc=(px,py,1.13));flush();world((0,0,0),(0,0,0),0);light('c','POINT',(px,py+.06,1.24),52,(1,.55,.20),.03);light('b','AREA',(-2.6,.5,2.4),5,(.45,.6,1),1.2,target=(.3,4,1.));camera(*CAMS['i16'](0 if k=='j02' else t))
@@ -140,7 +140,7 @@ def build5(k,f,s):
         solid('ro',[(0,x0,y0,.862,x0,y0,.945,.0095,.0085,0)],.002,.0014,mat('rou',(.85,.72,.50),.5));solid('e',[(0,x0+.045,y0-.01,.864,x0+.30,y0-.16,.850,.008,.009,0)],.002,.002,'lacq' if False else M['lacq']);mat('hono',(1,.7,.3),.9,emit=((1,.50,.16),70.));solid('fl',[(1,0,0,0,0,0,0,.0075,.0075,.026)],.003,.0016,M['hono'],loc=(x0,y0,.978))
         flush();world((.001,.001,.002),(.002,.002,.003),1.);light('c','POINT',(x0,y0+.012,.985),3.2,(1,.55,.20),.012);o=camera((-.10,-.35,1.02),(.10,1,.97),42);dof(o,1.2,4.)
     if k in('j05a','j05b'):   # 金の壁と、灰になった壁
-        if k=='j05b': mat('goldp',(.055,.050,.047),.95,bump=1.2,var=.7,scale=3.);mat('lacq',(.02,.018,.017),.95,bump=1.,var=.5,scale=6);mat('tatami',(.045,.040,.037),.95,bump=1.,var=.5,scale=5)
+        if k=='j05b': [M.pop(q,None) for q in('goldp','lacq','tatami')];mat('goldp',(.055,.050,.047),.95,bump=1.2,var=.7,scale=3.);mat('lacq',(.02,.018,.017),.95,bump=1.,var=.5,scale=6);mat('tatami',(.045,.040,.037),.95,bump=1.,var=.5,scale=5)
         room(6.4,8.4,3.2,ceil='goldp');flush();world((0,0,0),(0,0,0),0);light('w','AREA',(-1.,-.6,1.4),260,(.85,.90,1),1.5,target=(0,6,.6));light('a','AREA',(1,6,2.8),60 if k=='j05a' else 12,(1,.70,.38),2.,target=(0,4,0));camera((-.3,-.4,1.3),(.25,7,1.35),24)
     if k in('j06a','j06b'): rr=ishidan(5.2,40,0. if k=='j06a' else 1.);[tree(sg*rr.uniform(4.4,18),y,y*.323,rr.uniform(7,12),rr,rr.random()<.4) for sg in(-1,1) for y in [rr.uniform(0,34) for _ in range(34)]];flush();world((.42,.55,.70),(.90,.86,.76),1.);light('s','SUN',(0,0,0),4.,(1,.84,.60),.03,target=(26,20,-30));camera((-.9,-3.2,1.25),(.3,14,5.6),27)
     if k=='j09':   # 屏風が折りたたまれ、箱に入る
@@ -176,17 +176,17 @@ def build5(k,f,s):
             for z in(.10,.85,1.6,2.35,3.1): box(sg*1.65,5,z,1.1,14,.06,'tana')
             for i in range(9): box(sg*1.14,-1+i*1.6,0,.10,.10,3.4,'tana')
             for i in range(60): z=r.choice((.16,.91,1.66,2.41));h=r.uniform(.2,.55);box(sg*r.uniform(1.35,1.95),r.uniform(-.5,11),z,r.uniform(.3,.6),r.uniform(.3,.8),h,r.choice(('tana','black','kawa' if 'kawa' in M else 'wood')),r.uniform(-.1,.1))
-        mesh('f',[(-4,-3,0),(4,-3,0),(4,14,0),(-4,14,0)],[(0,1,2,3)],'ishi' if 'ishi' in M else 'tana');box(0,12.2,0,6,.2,4,'tana');byobu(.05,.05,9.6,0,rot=.5);flush();world((.002,.003,.005),(.004,.005,.008),1.);light('g','AREA',(1.0,8.6,3.4),36,(1,.80,.50),.10,target=(.05,9.6,.9));light('b','AREA',(0,-2.,3.),16,(.45,.6,1),1.6,target=(0,6,.6));o=camera((-.12,-1.6,1.45),(.03,9.6,1.05),32);dof(o,11.,4.)
+        mesh('f',[(-4,-3,0),(4,-3,0),(4,14,0),(-4,14,0)],[(0,1,2,3)],'ishi' if 'ishi' in M else 'tana');box(0,12.2,0,6,.2,4,'tana');byobu(.30,.0,9.4,0,w=.42,rot=.0);flush();world((.002,.003,.005),(.004,.005,.008),1.);light('g','AREA',(.55,7.4,3.2),130,(1,.80,.50),.05,target=(.10,9.4,.9));light('b','AREA',(0,-2.,3.),60,(.45,.6,1),1.6,target=(0,6,.6));o=camera((-.12,-1.6,1.45),(.03,9.6,1.05),32);dof(o,11.,4.)
     if k in('j18a','j18b'):   # いまの山頂。金の天主が一瞬だけ重なる
         if k=='j18a': dai(hole=True)
         else:
-            ground(60,.1,'soil',60);tenshu(0.05,False)
-        flush();world((.40,.52,.72),(1.,.80,.56),1.);light('s','SUN',(0,0,0),4.,(1,.76,.46),.03,target=(26,34,-14));camera((-9.5,-34,1.7),(1.5,8,13.5),19)
+            ground(60,.1,'soil',60);tenshu(2.6,False)
+        flush();world((.40,.52,.72),(1.,.80,.56),1.);light('s','SUN',(0,0,0),4.,(1,.76,.46),.03,target=(26,34,-14));camera((-6.5,-38,11.5),(.6,0,14.6),17)
 _p4=shots.build;_c4=shots1.cam1
 def pick5(k,f,s): (build5 if k[0] in 'ij' else _p4)(k,f,s)
 shots.build=pick5;shots1.build1=pick5;shots1.cam1=lambda k,f:CAMS[k](f/24) if k in RC5 else _c4(k,f)
 if __name__=='__main__':
     shots.THR=int(os.environ.get('THR','4'));shots.STEP=int(os.environ.get('STEP','1'));shots.OUT=os.environ.get('OUT','o');K,w,h,spp=sys.argv[1],*map(int,sys.argv[2:5]);a,b=(int(sys.argv[5]),int(sys.argv[6])) if len(sys.argv)>5 else (0,1)
     for k in K.split(','):
-        try: (shots1.runcam(k,w,h,spp,a,b,shots.STEP,shots.OUT,shots.THR) if k in RC+RC5+shots3.RC+('d07','c02','c06') else run(k,w,h,spp,a,b))
+        try: (shots1.runcam(k,w,h,spp,a,b,shots.STEP,shots.OUT,shots.THR) if k in RC+RC5+shots3.RC+('d07','d07b','c02','c06') else run(k,w,h,spp,a,b))
         except Exception as e: import traceback;traceback.print_exc()

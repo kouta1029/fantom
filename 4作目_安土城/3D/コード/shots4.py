@@ -198,12 +198,12 @@ def build4(k,f,s):
             if i%2==0: flag(x+.2,y,z+.9,2.9,'mizu',t*4+i,i)
         flush();world((.16,.24,.38),(.72,.66,.60),.9);light('s','SUN',(0,0,0),3.4,(1,.80,.58),.03,target=(26,34,-26));camera((-1.7,-3.4,1.9),(.5,14,7.6),25)
     if k=='h08':   # 金の部屋に、泥の足跡
-        mat('mud',(.045,.028,.015),.55,var=.4,scale=40,bump=.6);room(6.4,8.4,3.2,ceil='goldp')
+        mat('mud',(.016,.010,.006),.75,var=.5,scale=60);room(6.4,8.4,3.2,ceil='goldp')
         for tr in range(5):
             x0=r.uniform(-1.4,1.4);dx=r.uniform(-.16,.16)
             for i in range(15):
                 y=-.2+i*.42+r.uniform(-.05,.05);x=x0+dx*i*.42+(.10 if i%2 else -.10);a=r.uniform(-.2,.2);V=[];n=16
-                for q in range(n): b=q/n*6.283;V.append((x+.052*math.cos(b)*(1+.12*math.sin(b))+r.uniform(-.006,.006),y+.125*math.sin(b)+r.uniform(-.008,.008),.016))
+                for q in range(n): b=q/n*6.283;V.append((x+.052*math.cos(b)*(1+.12*math.sin(b))+r.uniform(-.006,.006),y+.125*math.sin(b)+r.uniform(-.008,.008),.0125))
                 mesh('md',V,[tuple(range(n))],'mud')
         for i in range(5): x,y=r.uniform(-2,2),r.uniform(3,7);box(x,y,0,.62,.42,.34,'lacq',r.uniform(-.6,.6));box(x+r.uniform(-.5,.5),y+.5,0,.64,.44,.05,'lacq',r.uniform(-.8,.8))
         bronze();flush();world((0,0,0),(0,0,0),0);light('w','AREA',(-1.,-.6,1.4),260,(.85,.90,1),1.5,target=(0,6,.2));light('a','AREA',(1,6,2.8),60,(1,.70,.38),2.,target=(0,4,0));o=camera((-.3,-.55,.46),(.25,5,.42),24);dof(o,2.0,4.)
@@ -240,7 +240,7 @@ def build4(k,f,s):
             mat('hi1',(1,.6,.25),.9,emit=((1,.50,.16),4.));box(4.6,38,6.5,1.2,.1,1.0,'hi1');box(4.6,39,3,12,4,6.5,'white');box(4.6,38.6,9.5,14,6,.4,'tile');light('l','POINT',(4.6,36.8,7),60,(1,.52,.2),.3)
         flush();world((.010,.015,.034),(.024,.032,.056),1.);light('m','SUN',(0,0,0),.9 if k=='h13' else .5,(.45,.62,1),.02,target=(40,44,-34));camera(*(((-3.2,-17.5,1.7),(.7,2.2,3.4),29) if k=='h11' else cam4('h13',f)))
     if k=='h12':   # 湖沿いを駆ける馬の列
-        water(sc=.35,st=.25);V=[];F=[]
+        mat('mizu2',(.05,.065,.09),.85,var=.15,scale=.4);water(m='mizu2',sc=.35,st=.25);V=[];F=[]
         mesh('g',[(-90,-9,.25),(90,-9,.25),(90,9.6,.30),(-90,9.6,.30),(-90,13,-.4),(90,13,-.4)],[(0,1,2,3),(3,2,5,4)],'soil')
         for i in range(7): x=-7.5+i*3.1+t*3.2;horse((x,6.+.5*math.sin(i*2.),.3),-math.pi/2,t*13+i*1.7,res=.024)
         r2=random.Random(2);tufts(5200,lambda q:(q.uniform(-16,26),q.uniform(-1.5,8),.27),r2,.32)

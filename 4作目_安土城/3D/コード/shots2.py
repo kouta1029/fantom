@@ -125,13 +125,20 @@ def build2(k,f,s):
             world((.012,.02,.045),(.03,.045,.08),1.)
         else: world((.012,.02,.045),(.03,.045,.08),1.);light('m','SUN',(0,0,0),.5,(.45,.62,1),.05,target=(20,40,-30))
         camera((0,-104,z+11),(0,0,z+13.6),47)
-    if k=='d07':
+    if k in('d07','d07b'):
+        if k=='d07b': mat('lacq',(.030,.017,.009),.30,var=.3,scale=5,bump=.08,coat=.15);mat('oku',(1,.8,.55),.9,emit=((1,.62,.30),7.))
         mesh('fl',[(-40,-8,0),(40,-8,0),(40,70,0),(-40,70,0)],[(0,1,2,3)],'lacq');mesh('ce',[(-40,-8,3.6),(40,-8,3.6),(40,70,3.6),(-40,70,3.6)],[(3,2,1,0)],'black')
         for i in range(-12,13):
             box(i*2.1+1.05,30,3.3,.2,80,.3,'lacq')
             for j in range(0,26): box(i*2.1+1.05,j*2.1-2,0,.32,.32,3.6,'lacq')
         for j in range(26): box(0,j*2.1-2,3.2,60,.2,.2,'lacq')
         flush();world((0,0,0),(0,0,0),0.);light('e','AREA',(0,56,1.6),5200,(1,.70,.36),9.,target=(0,0,1));light('w2','AREA',(20,30,2.),3000,(1,.55,.22),6.,target=(0,20,0));light('k2','AREA',(1.,-6,3.2),130,(1,.66,.34),3.,target=(0,10,1));light('w','AREA',(-24,14,2.),5200,(1,.62,.28),5.,target=(0,14,0));light('b','AREA',(14,2,3.),160,(.45,.6,1),4.,target=(0,8,0));camera(*cam2(k,f))
+        if k=='d07b':
+            for q in D.objects:
+                if q.type=='LIGHT': q.visible_camera=False;q.visible_glossy=False;q.data.energy*=7
+            for i in range(-6,7): box(i*2.1,54.,.1,1.8,.05,3.2,'oku')
+            for i in range(-5,6): light('p','AREA',(i*4.2,6+3.*(i%3)*2,3.4),700,(1,.60,.28),.8,target=(i*4.2,6+3.*(i%3)*2,0)).visible_camera=False
+            flush()
     if k=='d08':
         hill();water(sc=.35,st=.22);world((.14,.24,.44),(1.,.70,.46),1.);light('s','SUN',(0,0,0),4.,(1,.70,.42),.02,target=(46,40,-22))
         V=[];F=[];n=14
