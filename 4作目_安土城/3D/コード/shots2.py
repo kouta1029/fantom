@@ -160,14 +160,17 @@ def build2(k,f,s):
         else: camera((-19,-33,ZS+22.5),(0,0,ZS+28.),42)
     if k=='d11':
         tenshu(base=False);world((.20,.36,.66),(.95,.80,.62),1.);light('s','SUN',(0,0,0),6.,(1,.76,.48),.015,target=(26,36,-20));o=camera((-14.,-21.5,ZS+6.6),(5.,-15.4,ZS+5.6),44);dof(o,12.,3.5)
-    if k in('d12','d12y'):   # y=翌年。天主は焼けて石垣だけ。町に掟の札
+    if k in('d12','d12y','d12n','d12m'):   # y=翌年。天主は焼けて石垣だけ。町に掟の札
         r=random.Random(12);mat('ita',(.16,.125,.095),.9,var=.4,scale=5,bump=.6);mat('tuti',(.34,.26,.17),.95,var=.2,scale=3,bump=.3)
         for n,c in(('n0',(.30,.035,.03)),('n1',(.035,.07,.22)),('n2',(.55,.50,.42)),('n3',(.42,.26,.05)),('fs',(.32,.36,.40))): mat(n,c,.9,var=.2,scale=20)
         mesh('g',[(-900,-900,0),(900,-900,0),(900,900,0),(-900,900,0)],[(0,1,2,3)],'soil')
+        NT=k in('d12n','d12m');rn=random.Random(5)
+        if NT: mat('akari',(.02,.015,.01) if k=='d12n' else (1,.6,.25),.9,emit=None if k=='d12n' else ((1,.46,.14),1.5))
         def ie(x,y,w,d,h,sg,near):
             box(x,y,0,d,w,h,'tuti')
             for i in range(5): box(x+sg*(d/2+.03),y-w/2+i*w/4,0,.14,.16,h,'wood')
-            for i in range(4): box(x+sg*(d/2+.02),y-w/2+(i+.5)*w/4,.1,.06,w/4-.2,h*.62,'black')
+            for i in range(4): box(x+sg*(d/2+.02),y-w/2+(i+.5)*w/4,.1,.06,w/4-.2,h*.62,'black' if not NT or rn.random()<.35 else 'akari')
+            if NT and rn.random()<.75: light('ak','POINT',(x+sg*(d/2+1.1),y,1.3),46*(k=='d12m')+1e-4,(1,.50,.18),.25)
             rh=d*.23;D_=d/2+.95;v=[(-D_,-w/2-.35,h-.12),(D_,-w/2-.35,h-.12),(D_,w/2+.35,h-.12),(-D_,w/2+.35,h-.12),(0,-w/2-.35,h+rh),(0,w/2+.35,h+rh)];mesh('r',[(x+a_,y+b_,c_) for a_,b_,c_ in v],[(0,3,5,4),(1,4,5,2),(0,4,1),(2,5,3)],'ita')
             for ss in(-1,1):
                 for i in range(4):
@@ -187,8 +190,8 @@ def build2(k,f,s):
                 if it: rocks(it,'fs' if kd==1 else 'black',i,2,.03)
         for col,(x0,sg) in enumerate(((-7.,1),(7.,-1),(-17,1),(17,-1),(-28,1),(28,-1))):
             y=-5
-            while y<120: w=r.uniform(5.5,8);ie(x0+r.uniform(-.2,.2),y+w/2,w,r.uniform(7.2,8.4),r.uniform(2.9,3.5),sg,col<2 and y<34);y+=w+r.uniform(.4,1.)
-        for i in range(24):
+            while y<120: w=r.uniform(5.5,8);ie(x0+r.uniform(-.2,.2),y+w/2,w,r.uniform(7.2,8.4),r.uniform(2.9,3.5),sg,col<2 and y<34 and not NT);y+=w+r.uniform(.4,1.)
+        for i in range(0 if NT else 24):
             sg=r.choice((-1,1));y=r.uniform(3.5,42);x=r.uniform(-2.0,2.0);sp=.5*t*sg;c=[(.05,.06,.10),(.13,.06,.04),(.07,.10,.07),(.20,.17,.12),(.12,.05,.09)][i%5];samurai((x,y+sp,0),0 if sg>0 else math.pi,r.uniform(1.5,1.7),step=math.sin(t*6+i*1.7),top=c,bot=tuple(q*.7 for q in c),wings=False,hat=i%4==0,res=.016 if y<14 else .028,seed=i,feet=(.25,.18,.09))
         if k=='d12y':
             kx,ky=.85,3.1;mat('fuda',(.50,.36,.20),.8,var=.18,scale=6,bump=.2)
@@ -200,6 +203,7 @@ def build2(k,f,s):
                 while z_>e_: h_=r.uniform(.018,.034);box(x_+r.uniform(-.006,.006),ky-.0185,z_-h_,r.uniform(.010,.030),.004,h_*.8,'black',0.);z_-=h_+r.uniform(.006,.014)
         flush();pre=set(D.objects)
         if k=='d12': frame(0.)
+        if NT: tenshu(0.,base=False)
         flush();stonepoly(grow(KI,.7),-22,0,.30,1,2.);e=D.objects.new('E',None);C.collection.objects.link(e)
         for o in set(D.objects)-pre-{e}: o.parent=e
         e.location=(34,330,96)
@@ -214,6 +218,10 @@ def build2(k,f,s):
             if math.hypot(x-34,y-330)<30: continue
             q=r.uniform(5,9);inst(P[i%4],(x,y,z+q*.5),(q*.7,q*.7,q*1.3),(0,0,r.uniform(0,6)))
         world((.22,.38,.68),(.95,.84,.70),1.);light('s','SUN',(0,0,0),5.5,(1,.80,.55),.015,target=(26,30,-34));camera((-.7,-3.6,1.85),(1.9,30,5.2),25)
+        if NT:
+            for o in list(D.objects):
+                if o.type=='LIGHT' and o.data.type=='SUN': D.objects.remove(o)
+            world((.010,.016,.040),(.050,.052,.085),1.);light('m','SUN',(0,0,0),.30,(.50,.66,1),.03,target=(26,30,-34));camera((-.4,-9.5,4.9),(3.2,60,9.4),30)
     if k=='d16':
         top=hill();water(sc=.12,st=.10);world((.006,.010,.024),(.018,.024,.042),1.);light('m','SUN',(0,0,0),.12,(.45,.62,1),.02,target=(50,40,-45));M['win'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=26.
         for z,p in((8,9000),(15,8000),(20,7000),(30,9000)):
