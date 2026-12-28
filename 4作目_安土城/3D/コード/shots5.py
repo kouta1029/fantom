@@ -142,7 +142,7 @@ def build5(k,f,s):
     if k in('j05a','j05b'):   # 金の壁と、灰になった壁
         if k=='j05b': [M.pop(q,None) for q in('goldp','lacq','tatami')];mat('goldp',(.055,.050,.047),.95,bump=1.2,var=.7,scale=3.);mat('lacq',(.02,.018,.017),.95,bump=1.,var=.5,scale=6);mat('tatami',(.045,.040,.037),.95,bump=1.,var=.5,scale=5)
         room(6.4,8.4,3.2,ceil='goldp');flush();world((0,0,0),(0,0,0),0);light('w','AREA',(-1.,-.6,1.4),260,(.85,.90,1),1.5,target=(0,6,.6));light('a','AREA',(1,6,2.8),60 if k=='j05a' else 12,(1,.70,.38),2.,target=(0,4,0));camera((-.3,-.4,1.3),(.25,7,1.35),24)
-    if k in('j06a','j06b'): rr=ishidan(5.2,40,0. if k=='j06a' else 1.);[tree(sg*rr.uniform(4.4,18),y,y*.323,rr.uniform(7,12),rr,rr.random()<.4) for sg in(-1,1) for y in [rr.uniform(0,34) for _ in range(34)]];flush();world((.42,.55,.70),(.90,.86,.76),1.);light('s','SUN',(0,0,0),4.,(1,.84,.60),.03,target=(26,20,-30));camera((-.9,-3.2,1.25),(.3,14,5.6),27)
+    if k in('j06a','j06b'): ishidan(5.2,40,0. if k=='j06a' else 1.);rr=random.Random(77);[tree(sg*rr.uniform(4.4,18),y,y*.323,rr.uniform(7,12),rr,rr.random()<.4) for sg in(-1,1) for y in [rr.uniform(0,34) for _ in range(34)]];flush();world((.42,.55,.70),(.90,.86,.76),1.);light('s','SUN',(0,0,0),4.,(1,.84,.60),.03,target=(26,20,-30));camera((-.9,-3.2,1.25),(.3,14,5.6),27)
     if k=='j09':   # 屏風が折りたたまれ、箱に入る
         room(6.4,8.,3.1,wall='lacq');mat('kiri',(.42,.28,.15),.7,var=.2,scale=6,bump=.2);u=1-E_(t/2.4);d=E_((t-2.7)/1.6);byobu(u*.96+.02,0,4.2-0*d,.62-.58*d if t>2.4 else .62*E_((t-1.4)/1.));W_=1.05
         for sg in(-1,1): box(0,4.42+sg*.42,0,W_+.1,.05,.92,'kiri');box(sg*(W_/2),4.42,0,.05,.84,.92,'kiri')
