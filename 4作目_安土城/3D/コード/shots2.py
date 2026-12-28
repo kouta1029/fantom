@@ -160,7 +160,7 @@ def build2(k,f,s):
         else: camera((-19,-33,ZS+22.5),(0,0,ZS+28.),42)
     if k=='d11':
         tenshu(base=False);world((.20,.36,.66),(.95,.80,.62),1.);light('s','SUN',(0,0,0),6.,(1,.76,.48),.015,target=(26,36,-20));o=camera((-14.,-21.5,ZS+6.6),(5.,-15.4,ZS+5.6),44);dof(o,12.,3.5)
-    if k=='d12':
+    if k in('d12','d12y'):   # y=翌年。天主は焼けて石垣だけ。町に掟の札
         r=random.Random(12);mat('ita',(.16,.125,.095),.9,var=.4,scale=5,bump=.6);mat('tuti',(.34,.26,.17),.95,var=.2,scale=3,bump=.3)
         for n,c in(('n0',(.30,.035,.03)),('n1',(.035,.07,.22)),('n2',(.55,.50,.42)),('n3',(.42,.26,.05)),('fs',(.32,.36,.40))): mat(n,c,.9,var=.2,scale=20)
         mesh('g',[(-900,-900,0),(900,-900,0),(900,900,0),(-900,900,0)],[(0,1,2,3)],'soil')
@@ -190,7 +190,17 @@ def build2(k,f,s):
             while y<120: w=r.uniform(5.5,8);ie(x0+r.uniform(-.2,.2),y+w/2,w,r.uniform(7.2,8.4),r.uniform(2.9,3.5),sg,col<2 and y<34);y+=w+r.uniform(.4,1.)
         for i in range(24):
             sg=r.choice((-1,1));y=r.uniform(3.5,42);x=r.uniform(-2.0,2.0);sp=.5*t*sg;c=[(.05,.06,.10),(.13,.06,.04),(.07,.10,.07),(.20,.17,.12),(.12,.05,.09)][i%5];samurai((x,y+sp,0),0 if sg>0 else math.pi,r.uniform(1.5,1.7),step=math.sin(t*6+i*1.7),top=c,bot=tuple(q*.7 for q in c),wings=False,hat=i%4==0,res=.016 if y<14 else .028,seed=i,feet=(.25,.18,.09))
-        flush();pre=set(D.objects);frame(0.);flush();stonepoly(grow(KI,.7),-22,0,.30,1,2.);e=D.objects.new('E',None);C.collection.objects.link(e)
+        if k=='d12y':
+            kx,ky=.85,3.1;mat('fuda',(.50,.36,.20),.8,var=.18,scale=6,bump=.2)
+            for q in(-.62,.62): box(kx+q,ky+.03,0,.08,.08,2.25,'wood')
+            box(kx,ky,1.38,1.36,.035,.66,'fuda');[box(kx,ky-.01,z_,1.42,.05,.045,'wood') for z_ in(1.35,2.03)]
+            for q in(-1,1): mesh('fr',[(kx-.9,ky+q*.34,2.10),(kx+.9,ky+q*.34,2.10),(kx+.9,ky,2.34),(kx-.9,ky,2.34)],[(0,1,2,3) if q<0 else (3,2,1,0)],'ita')
+            for c_ in range(13):
+                x_=kx+.58-c_*.092;z_=1.965;e_=1.42+(.0 if c_%4 else .12)*(c_>0)+.16*r.random()
+                while z_>e_: h_=r.uniform(.018,.034);box(x_+r.uniform(-.006,.006),ky-.0185,z_-h_,r.uniform(.010,.030),.004,h_*.8,'black',0.);z_-=h_+r.uniform(.006,.014)
+        flush();pre=set(D.objects)
+        if k=='d12': frame(0.)
+        flush();stonepoly(grow(KI,.7),-22,0,.30,1,2.);e=D.objects.new('E',None);C.collection.objects.link(e)
         for o in set(D.objects)-pre-{e}: o.parent=e
         e.location=(34,330,96)
         V=[];F=[];n=60
