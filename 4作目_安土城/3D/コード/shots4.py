@@ -203,8 +203,11 @@ def build4(k,f,s):
             x0=r.uniform(-1.4,1.4);dx=r.uniform(-.16,.16)
             for i in range(15):
                 y=-.2+i*.42+r.uniform(-.05,.05);x=x0+dx*i*.42+(.10 if i%2 else -.10);a=r.uniform(-.2,.2);V=[];n=16
-                for q in range(n): b=q/n*6.283;V.append((x+.052*math.cos(b)*(1+.12*math.sin(b))+r.uniform(-.006,.006),y+.125*math.sin(b)+r.uniform(-.008,.008),.0125))
+                z_=.0022+.00012*(tr*15+i);sd=1 if i%2 else -1;ca,sa=math.cos(a),math.sin(a);P_=lambda u,v:(x+u*ca-v*sa,y+u*sa+v*ca,z_)
+                n=26   # 足の裏: かかと、土踏まず、指のつけ根、5本の指
+                for q in range(n): b=q/n*6.283;v_=math.sin(b);wd=.034+.012*max(0,v_)-(.013 if sd*math.cos(b)<0 else .003)*math.exp(-((v_+.15)/.42)**2);V.append(P_(wd*math.cos(b)+r.uniform(-.002,.002),.098*v_+r.uniform(-.002,.002)))
                 mesh('md',V,[tuple(range(n))],'mud')
+                for q in range(5): tx=-sd*(.031-.0155*q);ty=.118-.0042*q*q*.55;tr_=.0125-.0014*q;mesh('md',[P_(tx+tr_*math.cos(b),ty+tr_*1.25*math.sin(b)) for b in [w*.7854 for w in range(8)]],[tuple(range(8))],'mud')
         for i in range(5): x,y=r.uniform(-2,2),r.uniform(3,7);box(x,y,0,.62,.42,.34,'lacq',r.uniform(-.6,.6));box(x+r.uniform(-.5,.5),y+.5,0,.64,.44,.05,'lacq',r.uniform(-.8,.8))
         bronze();flush();world((0,0,0),(0,0,0),0);light('w','AREA',(-1.,-.6,1.4),260,(.85,.90,1),1.5,target=(0,6,.2));light('a','AREA',(1,6,2.8),60,(1,.70,.38),2.,target=(0,4,0));o=camera((-.3,-.55,.46),(.25,5,.42),24);dof(o,2.0,4.)
     if k=='h09':   # 空になった蔵の棚
@@ -237,7 +240,7 @@ def build4(k,f,s):
             for i,x in enumerate((-1.6,1.9)): samurai((x,.9,4.75),math.pi+.2*i,1.66,res=.014,top=(.02,.02,.025),bot=(.02,.02,.025),hat=True,seed=i)
             horse((3.2-t*.5,-13.+t*2.1,0),.12,t*12.,res=.018);box(3.2-t*.5+.55,-13.+t*2.1+.5,2.2,.18,.18,.28,'andon');light('t','POINT',(3.2-t*.5+.5,-13.+t*2.1+.6,2.3),46,(1,.52,.20),.12)
         else:
-            mat('hi1',(1,.6,.25),.9,emit=((1,.50,.16),4.));box(4.6,38,6.5,1.2,.1,1.0,'hi1');box(4.6,39,3,12,4,6.5,'white');box(4.6,38.6,9.5,14,6,.4,'tile');light('l','POINT',(4.6,36.8,7),60,(1,.52,.2),.3)
+            mat('hi1',(1,.6,.25),.9,emit=((1,.50,.16),4.));box(4.6,38,6.5,1.2,.1,1.0,'hi1');box(4.6,39,0,12,4,9.5,'white');box(4.6,38.6,9.5,14,6,.4,'tile');light('l','POINT',(4.6,36.8,7),60,(1,.52,.2),.3)
         flush();world((.010,.015,.034),(.024,.032,.056),1.);light('m','SUN',(0,0,0),.9 if k=='h13' else .5,(.45,.62,1),.02,target=(40,44,-34));camera(*(((-3.2,-17.5,1.7),(.7,2.2,3.4),29) if k=='h11' else cam4('h13',f)))
     if k=='h12':   # 湖沿いを駆ける馬の列
         mat('mizu2',(.05,.065,.09),.85,var=.15,scale=.4);water(m='mizu2',sc=.35,st=.25);V=[];F=[]

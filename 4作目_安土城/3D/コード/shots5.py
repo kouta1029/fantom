@@ -83,9 +83,10 @@ def build5(k,f,s):
             for sg in(-1,1):
                 for q in range(6): sheet('pg',W_,H_,lambda a,b,sg=sg,q=q:((a*W_*sg if sg>0 else -(1-a)*W_),.06+b*H_,.004+.0022*q+.012*math.sin(min(1,(a if sg>0 else 1-a)*2.2)*math.pi/2)*(1-(a if sg>0 else 1-a)*.6)),J[1 if sg>0 else 0])
             an=math.pi*u
-            def fn(a,b):
-                rr=a*W_;th=an+.9*math.sin(an)*(a-.5)*(1 if u<.5 else -1)*.8;return (rr*math.cos(th),.06+b*H_,.019+rr*max(0,math.sin(th))+.004*math.sin(a*3))
-            sheet('fp',W_,H_,fn,J[2]);box(0,.20,.0,.42,.30,.004,'black');desklight(.8,1.);o=camera((-.10,-.36,.42),(.01,.20,.03),44);dof(o,.70,4.)
+            def fn(a,b,d=0.):   # 紙の束の丸みに沿って置き、裏にも字を入れる
+                rr=a*W_;th=an+.9*math.sin(an)*(a-.5)*(1 if u<.5 else -1)*.8;nx_=min(1,max(0,rr*abs(math.cos(th))/W_));z0=.0172+.012*math.sin(min(1,nx_*2.2)*math.pi/2)*(1-nx_*.6)
+                return (rr*math.cos(th)+d*math.sin(th),.06+b*H_,z0+rr*max(0,math.sin(th))-d*math.cos(th))
+            sheet('fp',W_,H_,fn,J[2]);sheet('bp',W_,H_,lambda a,b:fn(1-a,b,.0009),J[1]);box(0,.20,.0,.42,.30,.004,'black');desklight(.8,1.);o=camera((-.10,-.36,.42),(.01,.20,.03),44);dof(o,.70,4.)
         if k=='j08':   # 金の紙と筆
             mat('kinshi',(.93,.62,.22),.42,.85,var=.22,scale=5,bump=.10);desk(False);sheet('ks',1,1,lambda u,v:((u-.5)*1.5,-.15+v*.8,.002),'kinshi' if False else M['kinshi']);x0,y0=-.12+.30*E_(t/3.6),.20+.05*math.sin(t*3.2);c=lambda a,b,r1,r2:(0,*a,*b,r1,r2,0)
             solid('fu',[c((x0+.012,y0+.004,.030),(x0+.10,y0+.03,.30),.0055,.0055)],.003,.0012,'take_' if False else mat('jiku',(.30,.17,.07),.4,var=.3,scale=30));solid('ho',[c((x0,y0,.004),(x0+.010,y0+.003,.030),.0012,.0065)],.003,.0008,mat('ho',(.015,.013,.012),.5));desklight(1.0,2.2,(0,.2,0));o=camera((-.30,-.34,.40),(.04,.24,.02),40);dof(o,.80,4.5)
@@ -181,7 +182,7 @@ def build5(k,f,s):
         if k=='j18a': dai(hole=True)
         else:
             ground(60,.1,'soil',60);tenshu(2.6,False)
-        flush();world((.40,.52,.72),(1.,.80,.56),1.);light('s','SUN',(0,0,0),4.,(1,.76,.46),.03,target=(26,34,-14));camera((-6.5,-38,11.5),(.6,0,14.6),17)
+        flush();world((.40,.52,.72),(1.,.80,.56),1.);light('s','SUN',(0,0,0),4.,(1,.76,.46),.03,target=(26,34,-14));camera((-7.5,-47,12.5),(.6,0,18.2),17)
 _p4=shots.build;_c4=shots1.cam1
 def pick5(k,f,s): (build5 if k[0] in 'ij' else _p4)(k,f,s)
 shots.build=pick5;shots1.build1=pick5;shots1.cam1=lambda k,f:CAMS[k](f/24) if k in RC5 else _c4(k,f)
