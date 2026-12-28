@@ -228,6 +228,37 @@ def build4(k,f,s):
             h=r.uniform(8,13);o=box_obj(.085,.085,h,'take');o.location=(x,y,0);tx,ty=r.uniform(-.07,.07),r.uniform(-.07,.07);o.rotation_euler=(tx,ty,r.uniform(0,3))
             for q in range(3): u=r.uniform(.5,1.);inst(lc,(x+ty*h*u,y-tx*h*u,h*u),r.uniform(.8,1.3),(0,0,r.uniform(0,6)))
         horse((-5.5+t*4.4,7.6,0),-math.pi/2,t*13.,rider=False,res=.018);flush();world((.09,.13,.17),(.26,.32,.36),.9);light('b','AREA',(3,40,9),9000,(.70,.82,.95),16.,target=(0,4,1));camera((-.6+t*.5,-2.6,1.5),(.4+t*1.1,9,1.7),30)
+    if k=='h10b':   # 雨の竹やぶ。水色の旗、槍、陣笠だけが残る
+        mat('take',(.055,.095,.035),.42,var=.35,scale=3);mat('take2',(.035,.07,.02),.7,var=.5,scale=3);mat('doro',(.050,.040,.028),.30,var=.5,scale=1.5,bump=1.1);mat('mizuw',(.13,.30,.39),.55,var=.35,scale=5);mat('kasa',(.018,.016,.015),.22,coat=.6,var=.3,scale=8);mat('hogin',(.45,.46,.48),.25,.95,var=.3,scale=20);mat('mizutama',(.02,.025,.03),.06)
+        n=130;V=[];hz=lambda x,y:.075*nz.noise((x*.9,y*.9,1))+.03*nz.noise((x*3.3,y*3.3,4))
+        for j in range(n+1):
+            for i in range(n+1): x=-7+14*i/n;y=-3+14*j/n;V.append((x,y,hz(x,y)))
+        mesh('g',V,[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(n) for i in range(n)],'doro',True)
+        mesh('g2',[(-60,10,-.05),(60,10,-.05),(60,80,-.05),(-60,80,-.05)],[(0,1,2,3)],'doro');mesh('mz',[(-7,-3,-.018),(7,-3,-.018),(7,11,-.018),(-7,11,-.018)],[(0,1,2,3)],'mizutama')
+        lc=leafclump(240,5,.17,'take2')
+        for i in range(560):
+            x,y=r.uniform(-22,22),r.uniform(1.5,44)
+            if y<7 and abs(x-.2)<2.6+y*.12: continue
+            h=r.uniform(8,13);o=box_obj(.085,.085,h,'take');o.location=(x,y,-.1);tx,ty=r.uniform(-.08,.08),r.uniform(-.08,.08);o.rotation_euler=(tx,ty,r.uniform(0,3))
+            for q in range(3): u=r.uniform(.45,1.);inst(lc,(x+ty*h*u,y-tx*h*u,h*u),r.uniform(.8,1.3),(0,0,r.uniform(0,6)))
+        for i in range(420): x,y=r.uniform(-4,4),r.uniform(-1,9);o=mesh('ha',[(0,0,0),(.05,.012,.006),(.13,0,.002),(.05,-.012,.006)],[(0,1,2,3)],'take2');o.location=(x,y,hz(x,y)+.006);o.rotation_euler=(r.uniform(-.2,.2),r.uniform(-.2,.2),r.uniform(0,6))
+        # 傾いた旗。ぬれて重く垂れ、裾が破れている
+        bx,by,lean=.75,3.0,-.36;L=2.75;o=box_obj(.036,.036,L,'wood');o.location=(bx,by,-.1);o.rotation_euler=(.10,lean,0);dx,dy,dz=math.sin(lean),-math.sin(.10)*math.cos(lean),math.cos(lean);W_=26;H_=44;V=[]
+        for j in range(H_+1):
+            v=j/H_;px,py,pz=bx+dx*(L-.12-v*1.55),by+dy*(L-.12-v*1.55),-.1+dz*(L-.12-v*1.55)
+            for i in range(W_+1):
+                u=i/W_;g=.50*u*(1-.35*v);dr=.62*u*u+.10*u;V.append((px-g*.92-.02,py-.02+.085*math.sin(u*19+v*2.6+1.5*math.sin(v*3))*(.35+u)+.03*nz.noise((u*4,v*5,2)),pz-dr-.03*u*math.sin(v*9)))
+        mesh('hata',V,[(j*(W_+1)+i,j*(W_+1)+i+1,(j+1)*(W_+1)+i+1,(j+1)*(W_+1)+i) for j in range(H_) for i in range(W_) if not (j/H_>.80+.17*nz.noise((i*.33,0,7)) or (i/W_>.90+.10*nz.noise((j*.3,3,1))))],'mizuw',True)
+        # 折れた槍と陣笠
+        o=box_obj(.032,.032,2.6,'wood');o.location=(-1.75,2.35,.05);o.rotation_euler=(0,math.pi/2-.03,.42);mesh('ho',[(0,0,.0),(.0,.022,.012),(.0,-.022,.012),(.30,0,.008)],[(0,1,3),(0,3,2),(1,2,3)],'hogin').location=(.61,3.41,.10)
+        def kasa(x,y,z,rx,ry):
+            m_=40;V=[(0,0,.17)];F=[]
+            for q in range(1,9):
+                for i in range(m_): a_=2*math.pi*i/m_;V.append((.235*q/8*math.cos(a_),.235*q/8*math.sin(a_),.17*(1-(q/8)**1.25)))
+            F=[(0,1+i,1+(i+1)%m_) for i in range(m_)]+[(1+(q-1)*m_+i,1+q*m_+i,1+q*m_+(i+1)%m_,1+(q-1)*m_+(i+1)%m_) for q in range(1,8) for i in range(m_)]
+            o=mesh('ks',V,F,'kasa',True);o.location=(x,y,z);o.rotation_euler=(rx,ry,0)
+        kasa(-.62,1.75,.045,.12,-.30);kasa(1.75,4.3,.16,1.25,.4)
+        flush();world((.09,.13,.17),(.26,.32,.36),.9);light('b','AREA',(2,34,10),9000,(.70,.82,.95),16.,target=(0,3,1));light('k','AREA',(-4.5,.2,4.2),190,(.66,.80,.95),2.2,target=(.3,3,.8));camera((-.15,-1.75,.62),(.05,3.4,1.02),30)
     if k in('h11','h13'):   # 門の上の見張りと早馬 / 人のいない門
         gatehouse(0,3,0,6.4);mesh('g',[(-60,-40,0),(60,-40,0),(60,60,0),(-60,60,0)],[(0,1,2,3)],'soil')
         for sg in(-1,1):
