@@ -182,7 +182,7 @@ def cam1(k,f):
 shots.build=build1
 def runcam(k,w,h,spp,a,b,step,out,thr):
     """カメラだけが動くカット。場面は1回だけ作り、視点を変えて続けて描く（毎回作り直すより速い）"""
-    import time;s=reset();s.render.threads_mode='FIXED';s.render.threads=thr;M.clear();mats();random.seed(1);t0=time.time();build1(k,0,s);flush();print('場面',time.time()-t0,flush=True);s.view_layers[0].use_pass_z=True;s.render.use_persistent_data=True;i=s.render.image_settings;i.media_type='MULTI_LAYER_IMAGE';i.file_format='OPEN_EXR_MULTILAYER';i.color_depth='16';s.render.resolution_x=w;s.render.resolution_y=h;c=s.cycles;c.samples=spp;c.use_adaptive_sampling=True;c.adaptive_threshold=.10;c.max_bounces=3;c.caustics_reflective=False;c.caustics_refractive=False;o=s.camera
+    import time;s=reset();s.render.threads_mode='FIXED';s.render.threads=thr;M.clear();mats();random.seed(1);t0=time.time();build1(k,0,s);flush();print('場面',time.time()-t0,flush=True);s.view_layers[0].use_pass_z=True;s.render.use_persistent_data=True;i=s.render.image_settings;i.media_type='MULTI_LAYER_IMAGE';i.file_format='OPEN_EXR_MULTILAYER';i.color_depth='16';i.exr_codec=os.environ.get('CODEC','ZIP');s.render.resolution_x=w;s.render.resolution_y=h;c=s.cycles;c.samples=spp;c.use_adaptive_sampling=True;c.adaptive_threshold=.10;c.max_bounces=3;c.caustics_reflective=False;c.caustics_refractive=False;o=s.camera
     for f in range(a,b,step):
         p=f'{out}/{k}_{f:03d}.exr'
         if os.path.exists(p): continue

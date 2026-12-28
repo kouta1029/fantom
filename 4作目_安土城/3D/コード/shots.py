@@ -284,7 +284,7 @@ def run(k,w,h,spp,a,b):
     for f in range(a,b,STEP):
         if os.path.exists(f'{OUT}/{k}_{f:03d}.exr'): continue
         s=reset();s.render.threads_mode='FIXED';s.render.threads=THR;M.clear();mats();random.seed(1);build(k,f,s);flush();s.view_layers[0].use_pass_z=True;s.render.film_transparent=False
-        s.render.image_settings.media_type='MULTI_LAYER_IMAGE';s.render.image_settings.file_format='OPEN_EXR_MULTILAYER';s.render.image_settings.color_depth='16';s.render.resolution_x=w;s.render.resolution_y=h;s.cycles.samples=spp;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04;s.cycles.max_bounces=4;s.cycles.caustics_reflective=False;s.cycles.caustics_refractive=False;s.render.filepath=f'{OUT}/{k}_{f:03d}.exr';bpy.ops.render.render(write_still=True)
+        s.render.image_settings.media_type='MULTI_LAYER_IMAGE';s.render.image_settings.file_format='OPEN_EXR_MULTILAYER';s.render.image_settings.color_depth='16';s.render.image_settings.exr_codec=os.environ.get('CODEC','ZIP');s.render.resolution_x=w;s.render.resolution_y=h;s.cycles.samples=spp;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04;s.cycles.max_bounces=4;s.cycles.caustics_reflective=False;s.cycles.caustics_refractive=False;s.render.filepath=f'{OUT}/{k}_{f:03d}.exr';bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     THR=int(os.environ.get('THR','4'));STEP=int(os.environ.get('STEP','1'));OUT=os.environ.get('OUT','o');K,w,h,spp=sys.argv[1],*map(int,sys.argv[2:5]);a,b=(int(sys.argv[5]),int(sys.argv[6])) if len(sys.argv)>5 else (0,1)
     for k in K.split(','):
