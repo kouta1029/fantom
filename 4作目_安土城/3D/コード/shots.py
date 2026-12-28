@@ -279,12 +279,15 @@ def build(k,f,s):
         pre=set(D.objects);[box(-3.2+i*1.55,-2.6,0,.13,.13,3.,'lacq') for i in range(6)];box(0,-2.6,2.3,9,.1,.12,'lacq');flush()
         for o_ in set(D.objects)-pre: o_.visible_camera=False;o_.visible_glossy=False
         world((.002,.003,.006),(.004,.004,.006),1.);light('t','POINT',(2.6-t*2.3+math.sin(t*31)*.03,-4.6+t*.5,1.15+math.sin(t*19)*.05),(380+t*330)*fl/620*620,(1,.40,.10),.05);o=camera((-.2,-7.6,1.25),(-.15,0,1.25),52)
+BORDER={}   # 動く所だけを描き直す範囲（左,右,下,上 0-1）
 def run(k,w,h,spp,a,b):
     s=reset();s.render.threads_mode='FIXED';s.render.threads=THR
     for f in range(a,b,STEP):
         if os.path.exists(f'{OUT}/{k}_{f:03d}.exr'): continue
         s=reset();s.render.threads_mode='FIXED';s.render.threads=THR;M.clear();mats();random.seed(1);build(k,f,s);flush();s.view_layers[0].use_pass_z=True;s.render.film_transparent=False
-        s.render.image_settings.media_type='MULTI_LAYER_IMAGE';s.render.image_settings.file_format='OPEN_EXR_MULTILAYER';s.render.image_settings.color_depth='16';s.render.image_settings.exr_codec=os.environ.get('CODEC','ZIP');s.render.resolution_x=w;s.render.resolution_y=h;s.cycles.samples=spp;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04;s.cycles.max_bounces=4;s.cycles.caustics_reflective=False;s.cycles.caustics_refractive=False;s.render.filepath=f'{OUT}/{k}_{f:03d}.exr';bpy.ops.render.render(write_still=True)
+        s.render.image_settings.media_type='MULTI_LAYER_IMAGE';s.render.image_settings.file_format='OPEN_EXR_MULTILAYER';s.render.image_settings.color_depth='16';s.render.image_settings.exr_codec=os.environ.get('CODEC','ZIP');s.render.resolution_x=w;s.render.resolution_y=h;s.cycles.samples=spp;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04;s.cycles.max_bounces=4;s.cycles.caustics_reflective=False;s.cycles.caustics_refractive=False;s.render.filepath=f'{OUT}/{k}_{f:03d}.exr';s.render.use_border=k in BORDER and f>0;s.render.use_crop_to_border=False
+        if s.render.use_border: b_=BORDER[k];s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=b_
+        bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     THR=int(os.environ.get('THR','4'));STEP=int(os.environ.get('STEP','1'));OUT=os.environ.get('OUT','o');K,w,h,spp=sys.argv[1],*map(int,sys.argv[2:5]);a,b=(int(sys.argv[5]),int(sys.argv[6])) if len(sys.argv)>5 else (0,1)
     for k in K.split(','):

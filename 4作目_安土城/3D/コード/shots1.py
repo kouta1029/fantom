@@ -179,7 +179,7 @@ def cam1(k,f):
     t=f/24
     if k=='c02': y=-2.2+t*.42;b=abs(math.sin(t*3.0))*.035;return (.12*math.sin(t*1.5),y,y*.323+1.32+b),(0,y+6,y*.323+2.75+b*.6),28
     u=min(1,t/6.2);u=u*u*(3-2*u);return (-8.4+u*7.6,-2.6+u*1.0,1.55),(-4.6+u*5.7,-.4+u*1.5,0),30
-shots.build=build1
+shots.build=build1;shots.BORDER['c09']=(.33,.78,0.,.56)
 def runcam(k,w,h,spp,a,b,step,out,thr):
     """カメラだけが動くカット。場面は1回だけ作り、視点を変えて続けて描く（毎回作り直すより速い）"""
     import time;s=reset();s.render.threads_mode='FIXED';s.render.threads=thr;M.clear();mats();random.seed(1);t0=time.time();build1(k,0,s);flush();print('場面',time.time()-t0,flush=True);s.view_layers[0].use_pass_z=True;s.render.use_persistent_data=True;i=s.render.image_settings;i.media_type='MULTI_LAYER_IMAGE';i.file_format='OPEN_EXR_MULTILAYER';i.color_depth='16';i.exr_codec=os.environ.get('CODEC','ZIP');s.render.resolution_x=w;s.render.resolution_y=h;c=s.cycles;c.samples=spp;c.use_adaptive_sampling=True;c.adaptive_threshold=.10;c.max_bounces=3;c.caustics_reflective=False;c.caustics_refractive=False;o=s.camera
