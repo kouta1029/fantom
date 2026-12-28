@@ -1,7 +1,10 @@
 """なめらかにつながる立体（人、手）。2作目のコードをもとにした"""
 import math,bpy,numpy as np
-from numba import njit
-from skimage import measure
+try: from numba import njit
+except Exception:   # PCに無くても、残した形のファイルがあれば描ける
+    def njit(*a,**k): return a[0] if a and callable(a[0]) else (lambda f:f)
+try: from skimage import measure
+except Exception: measure=None
 from mathutils import Vector as V
 @njit(fastmath=True,cache=True)
 def _sdf(G,prim,k):
@@ -24,15 +27,31 @@ def _sdf(G,prim,k):
         o[i]=d
     return o
 
+# 形の計算は重いので、同じ形は一度だけ作ってファイルに残す。scikit-image のないPCでも、残したファイルがあれば描ける
+import hashlib,os as _os
+_MEM={};_DIR=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'katachi')
+def _key(*a): return hashlib.md5(repr([np.round(x,7).tolist() if isinstance(x,np.ndarray) else round(float(x),7) for x in a]).encode()).hexdigest()[:20]
+def _load(k):
+    if k in _MEM: return _MEM[k]
+    p=f'{_DIR}/{k}.npz'
+    if _os.path.exists(p):
+        z=np.load(p);_MEM[k]=(z['v'],z['f']);return _MEM[k]
+def _save(k,h):
+    _MEM[k]=h;_os.makedirs(_DIR,exist_ok=True);t=f'{_DIR}/{k}.{_os.getpid()}.npz';np.savez_compressed(t,v=h[0],f=h[1]);_os.replace(t,f'{_DIR}/{k}.npz')
 def solid(name,prims,k,res,m,noise=0,ns=18,seed=0,loc=(0,0,0),rot=(0,0,0),scale=1.):
-    P=np.array(prims,np.float64); lo=np.minimum(P[:,1:4],np.where(P[:,:1]==1,P[:,1:4],P[:,4:7]))-P[:,7:].max(1,keepdims=True)-.03; hi=np.maximum(P[:,1:4],np.where(P[:,:1]==1,P[:,1:4],P[:,4:7]))+P[:,7:].max(1,keepdims=True)+.03
+    P=np.array(prims,np.float64); K_=_key(P,k,res,noise,ns,seed); hit=_load(K_)
+    if hit is None: hit=_carve(P,k,res,noise,ns,seed); _save(K_,hit)
+    v,f=hit; v=v*scale
+    me=bpy.data.meshes.new(name); me.from_pydata(v.tolist(),[],f.tolist()); me.update(); me.materials.append(m); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new(name,me); o.location=loc; o.rotation_euler=rot if hasattr(rot,'__len__') else (0,0,rot); bpy.context.collection.objects.link(o); return o
+def _carve(P,k,res,noise,ns,seed):
+    lo=np.minimum(P[:,1:4],np.where(P[:,:1]==1,P[:,1:4],P[:,4:7]))-P[:,7:].max(1,keepdims=True)-.03; hi=np.maximum(P[:,1:4],np.where(P[:,:1]==1,P[:,1:4],P[:,4:7]))+P[:,7:].max(1,keepdims=True)+.03
     lo=lo.min(0);hi=hi.max(0); n=np.ceil((hi-lo)/res).astype(int)+1; g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*res for i in range(3)],indexing='ij'),-1).reshape(-1,3); d=_sdf(g,P,k)
     if noise:
         r=np.random.default_rng(seed); a=0
         for q in range(5): f=r.normal(0,1,3)*ns*(1+q*.6); f[2]*=.35; a=a+np.sin(g@f+r.uniform(0,6.28)+1.3*np.sin(g@(f[[1,2,0]]*.6)))/(1+q*.6)
         d=d+a.astype(np.float32)*noise
-    v,f,_,_=measure.marching_cubes(d.reshape(n),0); v=(v*res+lo)*scale
-    me=bpy.data.meshes.new(name); me.from_pydata(v.tolist(),[],f[:,::-1].tolist()); me.update(); me.materials.append(m); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new(name,me); o.location=loc; o.rotation_euler=rot if hasattr(rot,'__len__') else (0,0,rot); bpy.context.collection.objects.link(o); return o
+    v,f,_,_=measure.marching_cubes(d.reshape(n),0); v=v*res+lo
+    return (v.astype(np.float32),f[:,::-1].astype(np.int32))
 def flat(spread=1.,lift=0.):
     """手のひらを+y向き(窓側)に当てた右手。指が上(+z)。窓の面 y=0、手は y<0"""
     d=-.0115; f=[];r=[]
