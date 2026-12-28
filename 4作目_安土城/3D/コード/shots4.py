@@ -59,6 +59,12 @@ def hotoke(q):
         m=mat('butuE',(.80,.50,.15),.34,1.,var=.22,scale=2.2,bump=.06);nt=m.node_tree;b=nt.nodes['Principled BSDF'];src=b.inputs['Base Color'].links[0].from_socket if b.inputs['Base Color'].links else None;t=nt.nodes.new('ShaderNodeTexImage');t.image=D.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tx','butu.png'),check_existing=True);nt.links.new(t.outputs[0],b.inputs['Base Color'])
     o=mesh('bt',[(x0,y0,z0),(x1,y1,z0),(x1,y1,z1),(x0,y0,z1)],[(0,1,2,3)],'butuE');uv=o.data.uv_layers.new(name='uv')
     for li,c in zip(o.data.polygons[0].loop_indices,((0,0),(1,0),(1,1),(0,1))): uv.data[li].uv=c
+def kabe(y,W,L):
+    """賢人の絵の壁。4枚で1つながり"""
+    if 'kenjin' not in M:
+        m=mat('kenjin',(.80,.50,.15),.34,1.,var=.22,scale=2.2,bump=.06);nt=m.node_tree;t=nt.nodes.new('ShaderNodeTexImage');t.image=D.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'tx','kenjin.png'),check_existing=True);nt.links.new(t.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color'])
+    a,b=y-L/8+.08,y+L/8-.08;o=mesh('kw',[(-W/2+.004,a,.12),(-W/2+.004,b,.12),(-W/2+.004,b,2.2),(-W/2+.004,a,2.2)],[(0,1,2,3)],'kenjin');uv=o.data.uv_layers.new(name='uv')
+    for li,c in zip(o.data.polygons[0].loop_indices,((a/L,0),(b/L,0),(b/L,1),(a/L,1))): uv.data[li].uv=c
 def cam4(k,f): return CAMS[k](f/24)
 def build4(k,f,s):
     t=f/24;CL.clear();now_mats();mat('snow',(.80,.84,.90),.7,bump=.25,var=.05,scale=30);mat('hinoki',(.40,.24,.12),.62,var=.28,scale=6,bump=.25);mat('lacq',(.006,.005,.005),.10,coat=1.,var=.2,scale=2.5);mat('goldp',(.95,.60,.17),.30,1.,var=.14,scale=1.6,bump=.05);mat('tatami',(.24,.21,.095),.85,var=.12,scale=14,bump=.15);mat('andon',(1,.8,.5),.9,emit=((1,.66,.32),5.));mat('red2',(.55,.045,.015),.30,coat=.6,var=.12,scale=4);mat('ash',(.018,.016,.015),.95,bump=1.,var=.6,scale=5.);mat('burnt',(.10,.075,.062),.9,bump=1.,var=.65,scale=3.2);mat('mizu',(.10,.34,.50),.85,var=.1,scale=10)
@@ -108,7 +114,7 @@ def build4(k,f,s):
         for i in range(8): box(-W/2+i*W/7,(W+1.6)/2,H-.09,.07,W+1.6,.09,'gold');box(0,i*(W+1.6)/7,H-.09,W,.07,.09,'gold')
         L=W+1.6
         for sg in(-1,1):
-            for i in range(4): y=(i+.5)*L/4;mesh('w',[(sg*W/2,y-L/8+.08,.12),(sg*W/2,y+L/8-.08,.12),(sg*W/2,y+L/8-.08,2.2),(sg*W/2,y-L/8+.08,2.2)],[(0,1,2,3)],'goldp');box(sg*W/2,y-L/8,0,.17,.17,H,'gold')
+            for i in range(4): y=(i+.5)*L/4;mesh('w',[(sg*W/2,y-L/8+.08,.12),(sg*W/2,y+L/8-.08,.12),(sg*W/2,y+L/8-.08,2.2),(sg*W/2,y-L/8+.08,2.2)],[(0,1,2,3)],'goldp') if k!='g12' or sg>0 else kabe(y,W,L);box(sg*W/2,y-L/8,0,.17,.17,H,'gold')
             box(sg*W/2,L/2,2.2,.17,L,.14,'gold');box(sg*W/2,L/2,2.34,.05,L,H-2.34,'goldp');box(sg*W/2,L/2,0,.17,L,.12,'gold')
         u=shots4_ease((t-4.6)/2.2) if k=='g10' else 1.
         for sg in(-1,1):
@@ -268,7 +274,7 @@ def build4(k,f,s):
             if o.name.startswith('gs'): D.objects.remove(o)
         if k=='h11':
             for x in(-4.6,4.6): box(x,.1,0,.10,.10,1.9,'wood');box(x,.1,1.9,.34,.34,.42,'andon');light('l','POINT',(x,-.3,2.0),60,(1,.50,.18),.2)
-            for i,x in enumerate((-1.6,1.9)): samurai((x,.9,4.75),math.pi+.2*i,1.66,res=.014,top=(.02,.02,.025),bot=(.02,.02,.025),hat=True,seed=i)
+            pass
             horse((3.2-t*.5,-13.+t*2.1,0),.12,t*12.,res=.018);box(3.2-t*.5+.55,-13.+t*2.1+.5,2.2,.18,.18,.28,'andon');light('t','POINT',(3.2-t*.5+.5,-13.+t*2.1+.6,2.3),46,(1,.52,.20),.12)
         else:
             mat('hi1',(1,.6,.25),.9,emit=((1,.50,.16),4.));box(4.6,38,6.5,1.2,.1,1.0,'hi1');box(4.6,39,0,12,4,9.5,'white');box(4.6,38.6,9.5,14,6,.4,'tile');light('l','POINT',(4.6,36.8,7),60,(1,.52,.2),.3)
@@ -304,8 +310,8 @@ def _six(s,r,t):
             L.append((i*2.12+.3,j*2.12+.2,.04,r.uniform(.9,1.2),r.uniform(.85,1.1),.42,r.uniform(0,3)))
     rocks(L,'burnt',3,3,.16)
     for i in range(90): x,y=r.uniform(-9,9),r.uniform(-1,18);box(x,y,.02,r.uniform(.05,.14),r.uniform(.3,1.6),r.uniform(.05,.12),'ash',r.uniform(0,3.1))
-    for j,(x,y0,sd) in enumerate(((-.62,.85,0.),(.95,2.6,1.2),(-1.7,3.6,2.2))): samurai((x,y0+t*.42,.05),0.,1.66,step=math.sin(t*4.2+sd),top=(.03,.03,.035),bot=(.035,.03,.028),wings=False,res=.007 if j==0 else .014,feet=(.25,.18,.09),seed=j)
-    flush();world((.10,.12,.15),(.46,.43,.42),.9);light('s','SUN',(0,0,0),2.2,(1,.76,.54),.03,target=(-30,-34,-13));o=camera((-1.15,-1.15,.34),(.10,3.0,.30),27);dof(o,2.1,3.6)
+    for j,(x,y0,sd) in enumerate(((2.9,13.2,0.),(3.9,14.6,1.2),(1.9,15.2,2.2),(-4.6,16.,.6))): samurai((x,y0+t*.35,.05),0.,1.66,step=math.sin(t*4.2+sd),top=(.03,.03,.035),bot=(.035,.03,.028),wings=False,res=.014,feet=(.25,.18,.09),seed=j)
+    flush();world((.10,.12,.15),(.46,.43,.42),.9);light('s','SUN',(0,0,0),2.2,(1,.76,.54),.03,target=(-30,-34,-13));o=camera((-.55,-1.7,.78),(.35,6.0,.62),29);dof(o,3.4,5.6)
 shots_build['6a']=_six
 _p3=shots3.pick3;_c3=shots1.cam1
 def pick4(k,f,s): (build4 if k[0] in 'gh' else _p3)(k,f,s)

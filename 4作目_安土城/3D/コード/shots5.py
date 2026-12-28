@@ -53,11 +53,20 @@ def ishidan(W,n,green,seed=4,steps=(.20,.62)):
         def g2(q): y=q.uniform(-1.2,n*d);i=math.floor(y/d+.5);return (q.uniform(-W/2,W/2),i*d-d*.45+q.uniform(-.08,.10),i*h+.02-h*.25)
         tufts(int(15000*green),g2,r,.30)
     return r
+def honoo(x,y,z,s,ph,t):
+    """たいまつの炎。先が細く、ゆらぐ"""
+    n=10;V=[];Fc=[];pr=((.0,.02),(.05,.062),(.11,.075),(.18,.060),(.27,.034),(.36,.012),(.42,.001))
+    for zz,rr in pr:
+        q=zz/.42;ox=.055*q*q*math.sin(t*5+ph+q*3);oy=.045*q*q*math.sin(t*4.1+ph*1.7+q*2)
+        for i in range(n): a=i/n*6.283;w=rr*(1+.18*math.sin(a*3+ph+t*4));V.append((x+ox+w*math.cos(a)*(.7+.3*s),y+oy+w*math.sin(a)*(.7+.3*s),z+zz*s))
+    for j in range(len(pr)-1):
+        for i in range(n): Fc.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
+    mesh('hn',V,Fc,'taim',True)
 def men(k,t,torch=True,n=44,raise_=0.):
-    r=random.Random(21);Q=crowd_defs(snow_=False);mat('taim',(1,.6,.25),.9,emit=((1,.42,.11),26.))
+    r=random.Random(21);Q=crowd_defs(snow_=False);mat('taim',(1,.6,.25),.9,emit=((1,.36,.07),7.5))
     for i in range(n):
         sg=-1 if i%2 else 1;j=i//2;x=sg*(3.0+1.25*(j%2)+r.uniform(-.15,.15));y=3+j*1.05+r.uniform(-.2,.2);put_man(Q,i,(x,y,0),(math.pi/2 if sg<0 else -math.pi/2)+r.uniform(-.2,.2)+math.pi*0,r.uniform(.95,1.04))
-        if i%2==0 or i%4==1: dz=(1.35+1.0*E_(raise_*1.5-.25*r.random()-.0));xx=x-sg*.35;box(xx,y,dz,.04,.04,.75,'wood');box(xx,y,dz+.75,.10,.10,.16,'taim');(j%2==0) and light('l','POINT',(xx,y,dz+1.0),34,(1,.46,.15),.16)
+        if i%2==0 or i%4==1: dz=1.35;xx=x-sg*.35;box(xx,y,.62,.04,.04,1.48,'wood');honoo(xx,y,2.08,1+.9*E_((raise_*1.5-.25*r.random())),r.uniform(0,6),t);(j%2==0) and light('l','POINT',(xx-sg*.25,y-.1,2.35),24+26*E_(raise_),(1,.46,.15),.16)
 CAMS.update({'j15':lambda t:((-.35,-1.+t*.55,1.5),(.35,14,1.45),26),'i16':lambda t:((-.9,.0+t*.10,1.35),(.45,6,1.30),30),'i17':lambda t:((0,-.62+t*.02,1.0),(.10,1,.98),40)})
 RC5=('j15',)
 def build5(k,f,s):
@@ -123,7 +132,7 @@ def build5(k,f,s):
             if o.name.startswith('gs'): D.objects.remove(o)
         if k!='i10e': men(k,t,raise_=0. if k=='i10' else min(1.6,t/1.1))
         if k=='i10': samurai((.35,3.4,0),.05,1.68,res=.009,wings=True,top=(.10,.055,.03),bot=(.05,.04,.045))
-        flush();world((.010,.015,.034),(.022,.028,.05),1.);light('m','SUN',(0,0,0),.55 if k!='i10e' else 1.1,(.45,.62,1),.02,target=(40,44,-34));camera(*(((-.7,-1.0,1.6),(.25,14,1.9),28) if k!='i11' else ((-.4,-.2,1.1),(.2,14,3.2),24)))
+        flush();world((.010,.015,.034),(.022,.028,.05),1.);light('m','SUN',(0,0,0),.55 if k!='i10e' else 1.1,(.45,.62,1),.02,target=(40,44,-34));camera(*(((-.7,-1.0,1.6),(.25,14,1.9),28) if k!='i11' else ((-.4,-.2,1.15),(.2,14,2.6),25)))
     if k=='i12':   # 炎に照らされた旗
         n=40;V=[];Fc=[]
         for j in range(n+1):
@@ -145,17 +154,7 @@ def build5(k,f,s):
         room(6.4,8.4,3.2,ceil='goldp');flush();world((0,0,0),(0,0,0),0);light('w','AREA',(-1.,-.6,1.4),260,(.85,.90,1),1.5,target=(0,6,.6));light('a','AREA',(1,6,2.8),60 if k=='j05a' else 12,(1,.70,.38),2.,target=(0,4,0));camera((-.3,-.4,1.3),(.25,7,1.35),24)
     if k in('j06a','j06b'): ishidan(5.2,40,0. if k=='j06a' else 1.);rr=random.Random(77);[tree(sg*rr.uniform(4.4,18),y,y*.323,rr.uniform(7,12),rr,rr.random()<.4) for sg in(-1,1) for y in [rr.uniform(0,34) for _ in range(34)]];flush();world((.42,.55,.70),(.90,.86,.76),1.);light('s','SUN',(0,0,0),4.,(1,.84,.60),.03,target=(26,20,-30));camera((-.9,-3.2,1.25),(.3,14,5.6),27)
     if k=='j09':   # 屏風が折りたたまれ、箱に入る
-        room(6.4,8.,3.1,wall='lacq');u=1-E_(t/2.4);d=E_((t-2.7)/1.6);byobu(u*.96+.02,0,4.2-0*d,.62-.58*d if t>2.4 else .62*E_((t-1.4)/1.));W_=1.05
-        for q,c_ in enumerate(((.105,.056,.026),(.130,.072,.034),(.090,.048,.022))): mat(f'sugi{q}',c_,.42,var=.22,scale=5,bump=.12)
-        mat('tetu',(.03,.03,.032),.38,.85,var=.2,scale=20)
-        for sg in(-1,1):   # 杉板の長持。板の継ぎ目、鉄の帯金、足
-            for q in range(4):
-                z_=.10+q*.205;box(0,4.42+sg*.42,z_,W_+.1,.045,.199,f'sugi{(q*2+(sg>0))%3}');box(sg*(W_/2),4.42,z_,.045,.80,.199,f'sugi{(q+1)%3}')
-            box(0,4.42+sg*.42,.90,W_+.16,.075,.035,'sugi2');box(sg*(W_/2+.02),4.42,.90,.075,.86,.035,'sugi2')
-            for x_ in(-.46,.46):
-                box(x_,4.42+sg*.447,.08,.055,.008,.84,'tetu');box(x_*1.06,4.42+sg*.41,0,.09,.09,.10,'sugi2')
-                for z_ in(.16,.40,.62,.84): box(x_,4.42+sg*.452,z_,.022,.010,.022,'tetu')
-        box(0,3.968,.62,.20,.012,.03,'tetu')
+        room(6.4,8.,3.1,wall='lacq');u=1-E_(t/3.4);byobu(u*.96+.02,0,4.2,0)
         flush();world((0,0,0),(0,0,0),0);light('w','AREA',(-1.4,.4,2.4),110,(1,.80,.55),1.,target=(0,4.2,.9));light('b','AREA',(2.6,1.,1.6),34,(.6,.74,1),1.,target=(0,4.2,.8));camera((-.7,.3,1.65),(.05,4.3,.92),30)
     if k=='j10':   # 大理石の広間に、金の屏風が開く
         mat('dairi',(.62,.60,.57),.10,var=.22,scale=.9,coat=.3);mat('dairi2',(.16,.13,.115),.10,var=.4,scale=1.2,coat=.3);mat('kabe',(.55,.47,.38),.8,var=.12,scale=2)
