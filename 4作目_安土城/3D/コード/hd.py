@@ -80,6 +80,7 @@ def tr(s,name):
         s=s.replace('I[:,:dx]=I[:,dx:dx+1] if dx else 0','I[:,:IP(dx)]=I[:,IP(dx):IP(dx)+1] if dx else 0').replace('hh=ww*H/W','hh=ww*H/W')
         s=s.replace("rdm(f\"r/{","rdm(f\"{R}{")
     if name=='comp': s=s.replace('import edl\n','import edl\ncv2,np=CV_,NP_\n',1)
+    if os.path.exists('o/hd/fire_ch2.mp4'): s=s.replace('o/fire_ch2.mp4','o/hd/fire_ch2.mp4')
     if name=='big': s=s.replace('from comp import bl,grade,W,H,Emb','from comp import *;cv2,np=CV_,NP_')
     if name=='film': s=s.replace('h,w=m.shape;return','h,w=m.shape;h,w=h/KP,w/KP;return')
     if name=='ch3': s=s.replace('(H//18+1,W//18+1)','(H//18+1,W//18+1)')

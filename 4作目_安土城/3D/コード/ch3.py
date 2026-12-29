@@ -69,7 +69,7 @@ def draw(k,N):
         S=Any_('e13',4,(1.,1.10),par=.8)
         for f in range(N): I=S(f,N,.7)*1.1;I=fog(I,S.D,10,55,SN_['col'],.45);yield grade(snow(I,f+140,260,7,.55),f,.98,.29,1.05)
     elif k=='3-15':
-        S=Any_('e14',4,(1.,1.10),par=.6)
+        S=Any_('e14',3,(1.,1.10),par=.6)
         for f in range(N): yield grade(S(f,N,.8)*1.35,f,1.05,.27,1.08)
     elif k=='3-16':
         S=Still('e15t',(1.,1.05));r=np.random.default_rng(6);n=cv2.resize(r.random((H//18+1,W//18+1)).astype(F),(W,H),interpolation=cv2.INTER_NEAREST)

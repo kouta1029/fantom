@@ -1,6 +1,6 @@
 """第6章 容疑者"""
 from film import *
-from ch5 import naka
+from ch5 import naka,akari
 def taimatsu(I,D):
     """たいまつの炎を、しんは黄、ふちは橙にして、まわりへ光をにじませる"""
     m=(np.clip((I[...,0]-1.6)/.8,0,1)*(D<60)).astype(F);b=cv2.GaussianBlur(m,(0,0),2.2);n=cv2.GaussianBlur(cv2.dilate(m,np.ones((3,3))),(0,0),1.5);c=np.array([1.15,.40,.07],F)*(1-np.clip(b*1.6-.75,0,1)[...,None])+np.array([1.9,1.02,.34],F)*np.clip(b*1.6-.75,0,1)[...,None];g=cv2.GaussianBlur(m,(0,0),7)[...,None]*.9+cv2.GaussianBlur(m,(0,0),26)[...,None]*1.1;return I*(1-n[...,None])+c*n[...,None]+g*np.array([.55,.20,.045],F)
@@ -114,7 +114,7 @@ def draw(k,N):
             u=f/N;a=np.minimum(A(f,N,.62)*1.35,.55);sk=cv2.GaussianBlur((A.D>4000).astype(F),(0,0),1.)[...,None];b=B(u)*1.3;b=b[:, :];hz=int(H*.10);b=np.roll(b,(-hz,-int(W*.18)),(0,1));bh=np.roll((B.D<5e3).astype(F),(-hz,-int(W*.18)),(0,1));bh=cv2.GaussianBlur(bh,(0,0),1.)[...,None]*np.clip((H*.62-Y)/20,0,1)[...,None];I=a*(1-sk*bh)+(b*.55+np.array([.018,.022,.034],F))*sk*bh;I=I[:,::-1];z=1.10-.10*u;yield grade(fog(zoomed(I,z,.5,.5),np.full((H,W),60.,F),14,900,(.30,.33,.44),.0),f,1.0-.12*u,.26,1.0)
     elif k=='6-24':
         S=Still('h13',(1.18,1.0),par=.8,crop=(.5,.48,.97))
-        for f in range(N): I=S(f/N)*1.7;I=naka(fog(I,S.D,16,90,(.13,.16,.24),.55),S.D);yield grade(I,f,1.1,.24,1.0)
+        for f in range(N): I=S(f/N)*1.7;I=akari(naka(fog(I,S.D,16,90,(.13,.16,.24),.55),S.D));yield grade(I,f,1.1,.24,1.0)
     elif k in('6-25','6-26','6-27'):
         S=Any_({'6-25':'i25','6-26':'iDd','6-27':'iDe'}[k],2 if k=='6-25' else 3,(1.,1.));m=fbm(5,4,3)
         for f in range(N):
