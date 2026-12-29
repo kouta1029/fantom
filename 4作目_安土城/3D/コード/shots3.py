@@ -21,6 +21,21 @@ def crowd_defs(n=8,res=.022,snow_=True):
 def put_man(Q,i,loc,rot,s=1.):
     for d,l,r_ in Q[i%len(Q)]:
         o=D.objects.new('m',d);C.collection.objects.link(o);o.location=loc;o.rotation_euler=(0,0,rot);o.scale=(s,)*3
+LV_=(-1.,-.7,-.35,0.,.35,.7,1.)
+def crowd_walk(n=8,res=.022):
+    """歩く人。型ごとに歩幅を7段用意し、あとは写しを置く"""
+    cs=[(.03,.035,.05),(.06,.035,.03),(.035,.05,.04),(.08,.07,.055),(.05,.045,.07),(.10,.05,.035),(.02,.022,.03),(.07,.075,.08)];Q={}
+    for i in range(n):
+        for j,v in enumerate(LV_):
+            pre=set(D.objects);samurai((0,0,0),0,1.64,step=v,top=cs[i%8],bot=(.03,.03,.035),res=res,hat=i%3==0,straw=i%4==1,wings=i%2==0 and i%4!=1,seed=i);new=[o for o in D.objects if o not in pre]
+            Q[i,j]=[(o.data,o.location.copy(),o.rotation_euler.copy()) for o in new]
+            for o in new: D.objects.remove(o)
+    return Q
+def put_walk(Q,i,loc,rot,s,ph):
+    """ph: 歩みの位相"""
+    v=math.sin(ph);j=min(range(7),key=lambda q:abs(LV_[q]-v))
+    for d,l,r_ in Q[i%8,j]:
+        o=D.objects.new('m',d);C.collection.objects.link(o);o.location=(loc[0],loc[1],loc[2]+.022*abs(math.cos(ph)));o.rotation_euler=(0,0,rot);o.scale=(s,)*3
 def snowtree(x,y,z,h,r): 
     tree(x,y,z,h,r,0)
     for i in range(16): u=r.uniform(.4,1.);R=h*.17*(1.15-u)*1.6;a=r.uniform(0,6.28);inst(SN[0],(x+R*.7*math.cos(a),y+R*.7*math.sin(a),z+u*h+.25),h*.07*r.uniform(.8,1.4),(0,0,a))
@@ -72,11 +87,11 @@ def build3(k,f,s):
     t=f/24;CL.clear();now_mats();mat('snow',(.80,.84,.90),.7,bump=.25,var=.05,scale=30);mat('hinoki',(.40,.24,.12),.62,var=.28,scale=6,bump=.25);mat('lacq',(.006,.005,.005),.10,coat=1.,var=.2,scale=2.5);mat('goldp',(.95,.60,.17),.30,1.,var=.14,scale=1.6,bump=.05);mat('tatami',(.24,.21,.095),.85,var=.12,scale=14,bump=.15);mat('andon',(1,.8,.5),.9,emit=((1,.66,.32),5.))
     r=random.Random(5)
     if k in('e01','e05'):
-        road();Q=crowd_defs()
+        road();Q=crowd_walk() if k=='e01' else crowd_defs()
         for i in range(64):
             y=3.2+i*.62+r.uniform(-.2,.2)
             if k=='e01' and y<4 and i>0: continue
-            x=(0.0 if i==0 else r.uniform(-3.2,3.2));yy=y+t*(.55 if k=='e01' else .45);z=math.floor(yy/.62+.6)*.20+.24;put_man(Q,i+int(t*3.2+i)%8*0,(x,yy,z),r.uniform(-.08,.08),r.uniform(.95,1.04))
+            x=(0.0 if i==0 else r.uniform(-3.2,3.2));yy=y+t*(.55 if k=='e01' else .45);z=(math.floor(yy/.62+.6)+min(1,max(0,((yy/.62+.6)%1-.6)/.4)))*.20+.24;(put_walk(Q,i,(x,yy,z),r.uniform(-.08,.08),r.uniform(.95,1.04),t*3.4+i*1.9) if k=='e01' else put_man(Q,i,(x,yy,z),r.uniform(-.08,.08),r.uniform(.95,1.04)))
         flush();snowday()
         if k=='e01': camera(*CAMS['e01'](t))
         else: camera((-1.9,21.,8.6),(.6,44,17.6),30)
@@ -173,20 +188,20 @@ def build3(k,f,s):
     if k=='e13':   # 列が続く。馬屋の中から外を見る
         mesh('g',[(-40,-1,0),(40,-1,0),(40,60,0),(-40,60,0)],[(0,1,2,3)],'snow');mesh('g2',[(-6,-9,.01),(6,-9,.01),(6,0,.01),(-6,0,.01)],[(0,1,2,3)],'soil')
         for sg in(-1,1): box(sg*2.1,0,0,.4,.4,3.4,'wood');box(sg*5,0,0,5.4,.2,3.4,'black')
-        box(0,0,3.2,14,.5,.6,'wood');box(0,-5,3.5,14,10,.2,'black');samurai((0,-1.5,0),0,1.76,res=.008,wings=True,top=(.012,.011,.014),bot=(.012,.012,.014),arms=((.13,.02,.63),(.12,.24,.60),(-.12,-.01,.64),(-.10,.05,.53)));Q=crowd_defs()
-        for i in range(60): y=.9+i*.72-(t*.35);put_man(Q,i,(.35*math.sin(y*.18)+r.uniform(-.25,.25)+(0 if i<8 else r.uniform(-1.2,1.2)),y,0),math.pi+r.uniform(-.1,.1),r.uniform(.94,1.03))
+        box(0,0,3.2,14,.5,.6,'wood');box(0,-5,3.5,14,10,.2,'black');samurai((0,-1.5,0),0,1.76,res=.008,wings=True,top=(.012,.011,.014),bot=(.012,.012,.014),arms=((.13,.02,.63),(.12,.24,.60),(-.12,-.01,.64),(-.10,.05,.53)));Q=crowd_walk()
+        for i in range(60): y=.9+i*.72-(t*.35);put_walk(Q,i,(.35*math.sin(y*.18)+r.uniform(-.25,.25)+(0 if i<8 else r.uniform(-1.2,1.2)),y,0),math.pi+r.uniform(-.1,.1),r.uniform(.94,1.03),t*3.0+i*2.1)
         SN.clear();SN.append(leafclump(140,3,.20,'snow'))
         for i in range(24): snowtree(r.uniform(-24,24),r.uniform(30,56),0,r.uniform(8,13),r)
         flush();snowday(1.15,1.6,(-20,-40,-26));light('a','AREA',(-3,-5,2.4),26,(1,.62,.30),1.,target=(0,-1.5,1.2));camera((-.95,-4.6,1.62),(.25,4,1.28),30)
     if k=='e14':   # 異国の靴が、廊下を進む
-        corridor(18);mat('boot',(.045,.022,.012),.38,coat=.4,var=.3,scale=12);mat('robe',(.012,.012,.015),.9,var=.2,scale=30);c=lambda a,b,r1,r2:(0,*a,*b,r1,r2,0)
+        corridor(18);mat('boot',(.030,.015,.009),.38,coat=.4,var=.3,scale=12);mat('robe',(.012,.012,.015),.9,var=.2,scale=30);c=lambda a,b,r1,r2:(0,*a,*b,r1,r2,0)
         for j,(x0,ph) in enumerate(((-.05,0.),(.62,1.4))):
             y=1.2+j*.9+t*.55
             for sg in(-1,1):
                 w=math.sin(t*3.6+ph+(0 if sg>0 else math.pi));yy=y+w*.24;z=max(0,math.cos(t*3.6+ph+(0 if sg>0 else math.pi)))*.10
-                solid('bt',[c((0,-.03,.05),(0,-.05,.34),.050,.062),c((0,-.05,.045),(0,.14,.032),.045,.040),c((0,.14,.032),(0,.21,.028),.040,.028),c((0,-.07,.018),(0,-.05,.05),.034,.044)],.02,.006,M['boot'],loc=(x0+sg*.095,yy,z))
-            solid('rb',[(2,0,0,.24,0,.0,1.5,.34,.20,.8)],.01,.012,M['robe'],noise=.010,ns=14,seed=j,loc=(x0,y,0))
-        world((0,0,0),(0,0,0),0);light('a','AREA',(0,15,1.6),420,(1,.70,.40),1.8,target=(0,0,.3));light('c','AREA',(-1.1,.2,1.2),9,(1,.62,.32),.5,target=(0,2,.2));o=camera((-.62,-.35+t*.18,.17),(.1,2.6+t*.3,.30),30);dof(o,2.0,3.5)
+                solid('bt',[c((0,-.03,.05),(0,-.05,.34),.050,.060),c((0,-.047,.225),(0,-.05,.265),.074,.079),c((0,-.05,.045),(0,.14,.032),.045,.040),c((0,.14,.032),(0,.21,.028),.040,.028),c((0,-.07,.018),(0,-.05,.05),.034,.044)],.02,.006,M['boot'],loc=(x0+sg*.095,yy,z))
+            solid('rb',[(2,0,0,.33,0,.0,1.5,.30,.20,.8)],.01,.012,M['robe'],noise=.010,ns=14,seed=j,loc=(x0,y,0))
+        world((0,0,0),(0,0,0),0);light('a','AREA',(0,15,1.6),420,(1,.70,.40),1.8,target=(0,0,.3));light('c','AREA',(-1.3,.3,.9),46,(1,.66,.38),.45,target=(.2,2.2,.15));light('d','AREA',(1.6,1.0,.7),16,(.62,.74,1),.4,target=(.2,2.2,.15));o=camera((-1.02,.25+t*.42,.20),(.22,1.75+t*.52,.27),30);dof(o,1.7,11.)
     if k in('e15','e16','e15t'):   # 闇の中、提灯で縁どられた天主
         top=hill();water(sc=.12,st=.10);world((.003,.005,.013),(.008,.011,.022),1.);light('m','SUN',(0,0,0),.05,(.45,.62,1),.02,target=(50,40,-45));mat('cho',(1,.7,.3),.9,emit=((1,.50,.16),60.));z0=top-3+ZS
         for P_,z in () if k=='e15t' else ((grow(KI,2.4),4.5),(ringpts(16.6,13.6),10.5),(ringpts(13,10.8),15.9),(ringpts(6.7,6.7,8),24.4),(ringpts(5.3,5.3),29.6)):

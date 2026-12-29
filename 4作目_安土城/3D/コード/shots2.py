@@ -65,7 +65,7 @@ def build2(k,f,s):
         r=random.Random(6);mat('rope',(.24,.18,.10),.95);sl=.16
         mesh('g',[(-60,-20,-20*sl),(60,-20,-20*sl),(60,90,90*sl),(-60,90,90*sl)],[(0,1,2,3)],'soil');x0=t*.35
         for i in range(12):
-            for sg in(-1,1): y=4.6+sg*.75+r.uniform(-.15,.15);x=-1.2+i*1.05+x0+r.uniform(-.12,.12);samurai((x,y,y*sl),-math.pi/2,r.uniform(1.56,1.70),step=math.sin(t*4.2+i*1.3+sg),wings=False,bow=.13,arms=((.12,.06,.62),(.05,.17,.60),(-.12,.06,.62),(-.05,.17,.60)),top=(.05,.04,.03),bot=(.04,.035,.03),res=.018,straw=i%4==1,seed=i,hat=i%3==0)
+            for sg in(-1,1): y=4.6+sg*.75+r.uniform(-.15,.15);x=-1.2+i*1.05+x0+r.uniform(-.12,.12);samurai((x,y,y*sl),-math.pi/2,r.uniform(1.56,1.70),step=round(math.sin(t*4.2+i*1.3+sg)*5)/5,wings=False,bow=.13,arms=((.12,.06,.62),(.05,.17,.60),(-.12,.06,.62),(-.05,.17,.60)),top=(.05,.04,.03),bot=(.04,.035,.03),res=.018,straw=i%4==1,seed=i,hat=i%3==0)
         L=[]
         for y,dx in((4.6,0),):
             o=rocks([(0,0,0,7.6,.95,.92,0)],'hinoki',3,3,.03);o.location=(-6.4+x0,y,y*sl+.78)
@@ -151,7 +151,7 @@ def build2(k,f,s):
         camera((-263.0,-692.6,2.0),(-60,-180,74),34)
     if k in('d09','d09n'):
         tenshu();fireset_surround();flush()
-        if k=='d09': world((.20,.36,.66),(.90,.80,.68),1.);light('s','SUN',(0,0,0),5.,(1,.82,.60),.02,target=(30,46,-26))
+        if k=='d09': world((.16,.32,.64),(.52,.60,.72),1.);light('s','SUN',(0,0,0),6.,(1,.93,.82),.02,target=(26,46,-20))
         else:
             world((.008,.013,.030),(.025,.035,.06),1.);light('m','SUN',(0,0,0),.4,(.45,.62,1),.02,target=(50,40,-40));M['win'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=0
             for x,y in((-2.,-6.8),(2,-6.8),(-6.8,-2),(6.8,-2)): light('f','POINT',(x*.55,y*.55,ZS+28.3),160,(1,.60,.26),.3)

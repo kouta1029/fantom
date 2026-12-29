@@ -55,10 +55,10 @@ def ishidan(W,n,green,seed=4,steps=(.20,.62)):
     return r
 def honoo(x,y,z,s,ph,t):
     """たいまつの炎。先が細く、ゆらぐ"""
-    n=10;V=[];Fc=[];pr=((.0,.02),(.05,.062),(.11,.075),(.18,.060),(.27,.034),(.36,.012),(.42,.001))
+    rp=random.Random(int(ph*1000));kw=rp.uniform(.8,1.25);kh=rp.uniform(.78,1.25);n=14;V=[];Fc=[];pr=((.0,.02),(.05,.062),(.11,.075),(.18,.060),(.27,.034),(.36,.012),(.42,.001))
     for zz,rr in pr:
-        q=zz/.42;ox=.055*q*q*math.sin(t*5+ph+q*3);oy=.045*q*q*math.sin(t*4.1+ph*1.7+q*2)
-        for i in range(n): a=i/n*6.283;w=rr*(1+.18*math.sin(a*3+ph+t*4));V.append((x+ox+w*math.cos(a)*(.7+.3*s),y+oy+w*math.sin(a)*(.7+.3*s),z+zz*s))
+        q=zz/.42;zz=zz*kh*(1+.16*math.sin(t*6.3+ph*2.3));rr=rr*kw*(1+.22*math.sin(q*9-t*9+ph*3)*q);ox=.10*q*q*math.sin(t*5+ph+q*3)+.03*q*math.sin(t*8+ph*5+q*7);oy=.06*q*q*math.sin(t*4.1+ph*1.7+q*2)
+        for i in range(n): a=i/n*6.283;w=rr*(1+.20*math.sin(a*3+ph+t*4)+.12*math.sin(a*2-t*6+q*5+ph));V.append((x+ox+w*math.cos(a)*(.7+.3*s),y+oy+w*math.sin(a)*(.7+.3*s),z+zz*s))
     for j in range(len(pr)-1):
         for i in range(n): Fc.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
     mesh('hn',V,Fc,'taim',True)

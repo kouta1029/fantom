@@ -13,7 +13,7 @@ def soft(I,o,lv,B,w=.02): m=np.clip((lv-o)/w+.5,0,1)[...,None];return B*(1-m)+I*
 def rise(seed=9,n=170): return Emb(n,seed,(0,W,0,H),(.2,-5.),1)
 def summit(N):
     """1-17の続き。火の粉を追って、画を引きながら上へ"""
-    import ch1;S=Still('c16',pre=lambda a,d:a*np.minimum(1.,.075/np.maximum(cv2.GaussianBlur(a.max(2),(0,0),1.),1e-3))[...,None]);E=rise();E0=Emb(150,9,(420,860,60,460),(.0,1.),1);n1=ch1.P[-1]['n']
+    import ch1;S=Still('c16',pre=lambda a,d:a*np.minimum(1.,.045/np.maximum(cv2.GaussianBlur(a.max(2),(0,0),1.),1e-3))[...,None]);E=rise();E0=Emb(150,9,(420,860,60,460),(.0,1.),1);n1=ch1.P[-1]['n']
     for f in range(N):
         v=ease(f/N);z=2.6+.5*v;cy=.265-.045*v;S.z=(z,z);S.crop=(.5,max(cy,.5/z/1.1),1.);b=S(0)*np.array([1.,.95,.9],F)*.75*(1+.10*np.sin(f*.7)*np.sin(f*.31));x,y=S.xy(0);h=float(np.argmin(np.abs(y[:,0]-.235*S.h)));gl=np.exp(-(((X-W/2)/(150*z))**2+((Y-h)/(90*z))**2))[...,None]*np.array([.40,.095,.016],F);I=b+gl*(1+1.6*v);e=E.draw(I*0,f)*ease((f-10)/70)*np.clip(1.4-np.abs(X/W-.5)*2.2,0,1)[...,None];o=ch1.sparks(E0,n1+f,n1*.52,h,float(W/2),lambda q:q);yield I+e+o+cv2.GaussianBlur(o,(0,0),2.4)*1.4,f
 def flash(I,a): return I+a*np.array([1.,.55,.2],F)

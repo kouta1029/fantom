@@ -81,7 +81,7 @@ def draw(k,N):
         S=Still('c14a',(1.,1.24),par=1.);Q=Still('c14b',(1.,1.24),par=1.)
         for f in range(N): u=f/N;w=.55*ease((u-.42)*5)*(1-ease((u-.70)*6));I=S(u)*1.35*(1-w)+Q(u)*2.*w*(.85+.15*np.sin(f*.9));I=fog(I,np.minimum(S.D,200),14,60,(.60,.64,.62),.35*(1-w));yield grade(I,f,1.0,.28,1.05)
     elif k in('1-15','1-16','1-17'):
-        S=Still('c15',(1.,1.));Q=Still('c16',(1.,1.),pre=lambda a,d:a*np.minimum(1.,.075/np.maximum(cv2.GaussianBlur(a.max(2),(0,0),1.),1e-3))[...,None]) # 木の間の明るすぎる石を、まわりの木の明るさにそろえる
+        S=Still('c15',(1.,1.));Q=Still('c16',(1.,1.),pre=lambda a,d:a*np.minimum(1.,.045/np.maximum(cv2.GaussianBlur(a.max(2),(0,0),1.),1e-3))[...,None]) # 木の間の明るすぎる石を、まわりの木の明るさにそろえる
         m=fbm(5,5,3,W*2,H);E=Emb(150,9,(420,860,60,460),(.0,1.),1);c=fbm(6,4,3,W*2);r=E.r
         for f in range(N):
             u=f/N
