@@ -82,7 +82,7 @@ def tr(s,name):
     if name=='comp': s=s.replace('import edl\n','import edl\ncv2,np=CV_,NP_\n',1)
     if os.path.exists('o/hd/fire_ch2.mp4'): s=s.replace('o/fire_ch2.mp4','o/hd/fire_ch2.mp4')
     if name=='big': s=s.replace('from comp import bl,grade,W,H,Emb','from comp import *;cv2,np=CV_,NP_')
-    if name=='film': s=s.replace('h,w=m.shape;return','h,w=m.shape;h,w=h/KP,w/KP;return')
+    if name=='film': s=s.replace('h,w=m.shape;q=','h,w=m.shape;h,w=h/KP,w/KP;q=')
     if name=='ch3': s=s.replace('(H//18+1,W//18+1)','(H//18+1,W//18+1)')
     if name=='ch7': s=s.replace('castle_ink(W,H,','castle_ink(WW,HH,').replace('_z=(y[1,0]-y[0,0])','_z=(y[1,0]-y[0,0])*KP')
     return s

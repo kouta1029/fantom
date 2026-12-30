@@ -61,7 +61,7 @@ def shim(I,f,y0,y1,a=3.):
     """水面のゆれ。y0からy1で強くなる"""
     w=np.clip((Y-y0)/(y1-y0),0,1);return cv2.remap(I,(X+w*a*np.sin(Y*.13+f*.17+X*.01)).astype(F),(Y+w*a*.5*np.sin(X*.045+f*.2)).astype(F),1,borderMode=cv2.BORDER_REFLECT)
 def G(cx,cy,sx,sy): return np.exp(-(((X-W*cx)/sx)**2+((Y-H*cy)/sy)**2))[...,None]
-def drift(m,f,vx,vy=0.): h,w=m.shape;return cv2.remap(m,((X+f*vx)%(w-1)).astype(F),((Y+f*vy)%(h-1)).astype(F),1)
+def drift(m,f,vx,vy=0.): h,w=m.shape;q=lambda v,n:(n-1)-np.abs(v%(2*(n-1))-(n-1));return cv2.remap(m,q(X+f*vx,w).astype(F),q(Y+f*vy,h).astype(F),1)
 def smoke(I,f,m,x,y,w=60,h=420,col=(.5,.5,.52),k=.6,sway=40,bright=None):
     """細い煙。x,y=根もと(画素)"""
     q=np.clip((y-Y)/h,0,1.);c=x+sway*np.sin(q*4.2-f*.045)*q+sway*.6*q*q;ww=w*(.12+.9*q);n=drift(m,f,.4,3.2);a=np.exp(-((X-c)/ww)**2)*(Y<y)*(1-q)**.8*np.clip(n*1.9-.35,0,1)*k*np.clip(q*14,0,1);a=np.clip(a,0,.95)[...,None];return I*(1-a)+np.array(col,F)*a
