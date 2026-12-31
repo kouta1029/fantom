@@ -1,0 +1,127 @@
+{
+ "出典": "https://polyhaven.com",
+ "ライセンス": "CC0",
+ "素材": [
+  {
+   "id": "kloofendal_48d_partly_cloudy_puresky",
+   "種類": "空の360度写真",
+   "用途": "空と光",
+   "作者": [
+    "Greg Zaal",
+    "Jarod Guest"
+   ],
+   "ファイル": {
+    "hdr": "kloofendal_48d_partly_cloudy_puresky/kloofendal_48d_partly_cloudy_puresky_2k.hdr"
+   }
+  },
+  {
+   "id": "plywood",
+   "種類": "質感",
+   "用途": "丸太: 継ぎ目なし、木目が続く無垢材に近い木",
+   "dimensions_mm": [
+    500.0,
+    500.0
+   ],
+   "作者": [
+    "Rob Tuytel"
+   ],
+   "ファイル": {
+    "diffuse": "plywood/plywood_diff_2k.jpg",
+    "rough": "plywood/plywood_rough_2k.jpg",
+    "nor_gl": "plywood/plywood_nor_gl_2k.jpg",
+    "displacement": "plywood/plywood_disp_2k.jpg"
+   }
+  },
+  {
+   "id": "olive_veneer",
+   "種類": "質感",
+   "用途": "丸太: 継ぎ目なし、木目がはっきりした明るい木",
+   "dimensions_mm": [
+    1000,
+    1000
+   ],
+   "作者": [
+    "Jenelle van Heerden"
+   ],
+   "ファイル": {
+    "diffuse": "olive_veneer/olive_veneer_diff_2k.jpg",
+    "rough": "olive_veneer/olive_veneer_rough_2k.jpg",
+    "nor_gl": "olive_veneer/olive_veneer_nor_gl_2k.jpg",
+    "displacement": "olive_veneer/olive_veneer_disp_2k.jpg"
+   }
+  },
+  {
+   "id": "oak_veneer_01",
+   "種類": "質感",
+   "用途": "丸太: 継ぎ目なし、木目がまっすぐ続く木",
+   "dimensions_mm": [
+    1830.0,
+    1830.0
+   ],
+   "作者": [
+    "Jenelle van Heerden"
+   ],
+   "ファイル": {
+    "diffuse": "oak_veneer_01/oak_veneer_01_diff_2k.jpg",
+    "rough": "oak_veneer_01/oak_veneer_01_rough_2k.jpg",
+    "nor_gl": "oak_veneer_01/oak_veneer_01_nor_gl_2k.jpg",
+    "displacement": "oak_veneer_01/oak_veneer_01_disp_2k.jpg"
+   }
+  },
+  {
+   "id": "rough_wood",
+   "種類": "質感",
+   "用途": "割れや古びのある木",
+   "dimensions_mm": [
+    500,
+    500
+   ],
+   "作者": [
+    "Rob Tuytel"
+   ],
+   "ファイル": {
+    "diffuse": "rough_wood/rough_wood_diff_2k.jpg",
+    "rough": "rough_wood/rough_wood_rough_2k.jpg",
+    "nor_gl": "rough_wood/rough_wood_nor_gl_2k.jpg",
+    "displacement": "rough_wood/rough_wood_disp_2k.jpg"
+   }
+  },
+  {
+   "id": "brown_planks_03",
+   "種類": "質感",
+   "用途": "船の古い板",
+   "dimensions_mm": [
+    1000,
+    1000
+   ],
+   "作者": [
+    "Rob Tuytel"
+   ],
+   "ファイル": {
+    "diffuse": "brown_planks_03/brown_planks_03_diff_2k.jpg",
+    "rough": "brown_planks_03/brown_planks_03_rough_2k.jpg",
+    "nor_gl": "brown_planks_03/brown_planks_03_nor_gl_2k.jpg",
+    "displacement": "brown_planks_03/brown_planks_03_disp_2k.jpg"
+   }
+  },
+  {
+   "id": "hessian_230",
+   "種類": "質感",
+   "用途": "綱に近い繊維（麻布の織り目。綱そのものではない）",
+   "dimensions_mm": [
+    268.8,
+    267.2
+   ],
+   "作者": [
+    "colormass",
+    "Rico Cilliers"
+   ],
+   "ファイル": {
+    "diffuse": "hessian_230/hessian_230_diff_2k.jpg",
+    "rough": "hessian_230/hessian_230_rough_2k.jpg",
+    "nor_gl": "hessian_230/hessian_230_nor_gl_2k.jpg",
+    "displacement": "hessian_230/hessian_230_disp_2k.jpg"
+   }
+  }
+ ]
+}
