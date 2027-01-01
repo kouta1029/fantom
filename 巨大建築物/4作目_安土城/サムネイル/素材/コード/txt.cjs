@@ -1,0 +1,6 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const D='/root/w/fonts/package/',T=JSON.parse(fs.readFileSync('/root/w/my/text.json','utf8'));
+const css=fs.readFileSync(D+'900.css','utf8').replace(/url\(\.\//g,'url(file://'+D);const b=await chromium.launch();
+for(const k of (process.argv.slice(2).length?process.argv.slice(2):Object.keys(T))){const t=T[k];
+fs.writeFileSync('/root/w/out/x.html',`<meta charset=utf8><style>${css} body{margin:0;width:1280px;height:720px;position:relative;overflow:hidden;background:url(file://${t.bg}) 0 0/1280px 720px;font-family:'Noto Sans JP';font-weight:900}
+svg{position:absolute;inset:0}.t{position:absolute;line-height:1;color:#fff;white-space:nowrap;letter-spacing:-.01em;-webkit-text-stroke:16px rgba(5,8,16,.94);paint-order:stroke fill;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}.y{color:#FFD62E}.r{color:#FF4B2B}.s{-webkit-text-stroke-width:9px}</style>${t.html}`);
+const p=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});await p.goto('file:///root/w/out/x.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(250);await p.screenshot({path:`/root/w/out/T_${k}.jpg`,type:'jpeg',quality:92});await p.close()}await b.close()})()

@@ -1,0 +1,27 @@
+s=open('castle.py').read()
+a=s.index("        # 隅棟\n");b=s.index("def gable(")
+s=s[:a]+'''        # 隅棟（ひと続きの断面）
+        V4=[];F4=[];dg=(c-a)/np.linalg.norm(c-a);nn2=np.array([-dg[1],dg[0]]);sec=((-.20,-.1),(-.20,.26),(-.11,.42),(.11,.42),(.20,.26),(.20,-.1))
+        for j in range(25):
+            v=j/24*1.02-.02;p=a*(1-v)+c*v;vv=max(0,v);z=z0+(z1-z0)*vv**(1+cur)+lift*(1-vv)**2+(.10 if j==0 else 0)
+            for q,h in sec: V4.append((p[0]+nn2[0]*q,p[1]+nn2[1]*q,z+h))
+        for j in range(24):
+            for q in range(5): e=j*6+q;F4.append((e,e+6,e+7,e+1))
+        F4.append(tuple(range(6)));mesh('sumi',V4,F4,'tile');pp=a*1.0;box(pp[0],pp[1],z0+lift+.02,.34,.34,.40,'gold',math.atan2(dg[1],dg[0]))
+'''+s[b:]
+s=s.replace("'black' if style!='gold' else 'red')","'black' if style!='gold' else 'gold')")
+open('castle.py','w').write(s)
+s=open('shots.py').read()
+s=s.replace("e*13*nz.fractal((x*.012+7,y*.012,0),1,2,5)-5","e*13*nz.fractal((x*.012+7,y*.012,0),1,2,5)-12+7*min(1,h/12)")
+s=s.replace("c((0,H[1]-.05,H[2]+.045),(0,H[1]+.012,H[2]+.075),.011,.013)","c((0,H[1]-.046,H[2]+.046),(0,H[1]+.006,H[2]+.066),.0085,.0095)")
+s=s.replace("(.062,s,.10),.072,.085)","(.062,s,.155),.072,.074)").replace("(-.062,-s,.10),.072,.085)","(-.062,-s,.155),.072,.074)").replace("solid('ft',[","solid('ft',[c((.062,s-.03,.03),(.06,s*.9-.03,.2),.026,.034),c((-.062,-s-.03,.03),(-.06,-s*.9-.03,.2),.026,.034),").replace("noise=.003,ns=34","noise=.0018,ns=30")
+s=s.replace("light('a','AREA',(9.5,6,1.5),420","light('a2','AREA',(-9.5,3,1.6),160,(1,.70,.40),2.4,target=(0,4,1));light('a','AREA',(9.5,6,1.5),900")
+s=s.replace("corridor();world((0,0,0),(0,0,0),0);y=1.6+t*.72","corridor();mat('sh',(1,.8,.5),.9,emit=((1,.62,.30),1.6));mesh('sh',[(-1.3,13.9,.1),(1.3,13.9,.1),(1.3,13.9,2.2),(-1.3,13.9,2.2)],[(0,1,2,3)],'sh');world((0,0,0),(0,0,0),0);y=1.25+t*.72").replace("camera((-.42,-.35,.17),(.08,y,.24),34)","camera((-.40,-.45,.15),(-.02,y,.27),32)")
+s=s.replace("camera((-.55,-.75,.20),(.05,y+.1,.24),34)","camera((-.62,-.85,.17),(-.12,y+.1,.30),32)")
+s=s.replace(".5,var=.2,scale=70,bump=.35);sk.node","  .5,var=.12,scale=50,bump=.10);sk.node").replace("noise=.0003,ns=300","noise=.00008,ns=300").replace(".052+r.gauss(0,.016)",".066+r.gauss(0,.014)").replace("(r.gauss(0,.008),.012,.055)","(r.gauss(0,.008),.013,.068)").replace("Vector((0,.0,.045))","Vector((-.012,.0,.072))").replace("(ct.x+.03,ct.y-.30,ct.z+.20),ct,50);dof(o,.36,5.)","(ct.x+.06,ct.y-.36,ct.z+.23),ct,46);dof(o,.43,5.)")
+s=s.replace("camera((-40,-74,5.),(3,0,12.5),36)","camera((-62,-58,4.),(2,0,12.),36)").replace("target=(-20,-60,-7));camera((-62","target=(-50,-62,-8));camera((-62")
+s=s.replace("light('a','AREA',(0,15,3.),2600,(1,.46,.16),5.,target=(0,5,1.));","q_=light('a','AREA',(0,15,3.),2600,(1,.46,.16),5.,target=(0,5,1.));q_.visible_camera=False;q_.visible_glossy=False;")
+s=s.replace(".22,(.45,.62,1),.02,target=(45,40,-40)","1.0,(.45,.62,1),.02,target=(45,40,-40)")
+s=s.replace("camera((-.12,-1.35,-.10),(.05,0,.10),40)","camera((-.12,-1.45,-.18),(.03,0,.03),36)")
+s=s.replace("samurai((x*.55-.2,-2.6,0)","pre=set(D.objects);samurai((x*.55-.1,-1.7,0)").replace("C.view_layer.update()\n        world((.002","\n        for o_ in set(D.objects)-pre: o_.visible_camera=False;o_.visible_glossy=False\n        world((.002").replace("-5.2,.75+","-5.2,1.25+").replace("    C.view_layer.update()","    C.view_layer.update()")
+open('shots.py','w').write(s)

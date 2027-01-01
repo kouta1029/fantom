@@ -1,0 +1,4 @@
+// 図解の一覧画像: 各カットの最後に近いコマを、台本の順に並べる
+const fs=require('fs'),{execFileSync}=require('child_process');const tl=JSON.parse(fs.readFileSync('timeline.json','utf8'));const S=tl.shots.filter(s=>s.kind==='図解');const N=S.length,cols=6;
+const at={'2-3b':-.3,'3-4':3.4,'3-7a':-.1,'4-5b':-.4,'7-5':6.2,'7-10a':5.2,'2-9':-.3,'6-11a':-.2};const a=['-v','error','-y'];S.forEach(s=>{const o=at[s.id];const t=o===undefined?s.d-.35:o<0?s.d+o:o;a.push('-ss',t.toFixed(2),'-i',`out/${s.id}.mp4`)});
+let f='';S.forEach((s,i)=>{f+=`[${i}:v]trim=end_frame=1,scale=476:268,pad=484:276:4:4:white[v${i}];`});f+=S.map((_,i)=>`[v${i}]`).join('')+`xstack=inputs=${N}:fill=white:layout=`+S.map((_,i)=>`${(i%cols)*484}_${Math.floor(i/cols)*276}`).join('|');a.push('-filter_complex',f,'-frames:v','1','-q:v','3',process.argv[2]);execFileSync('ffmpeg',a);console.log(N)

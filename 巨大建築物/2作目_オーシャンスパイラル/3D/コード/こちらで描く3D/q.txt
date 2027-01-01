@@ -1,0 +1,46 @@
+python3 hall.py 3-1 2112 48
+python3 hall.py 2-1 2112 48
+python3 hall.py 3-5a 2112 48
+python3 hall.py 3-3b 2112 48
+python3 bed.py 6-7 1920 32
+python3 bed.py 6-6 1920 32
+python3 bed.py 6-12 1920 40
+python3 misc.py 6-11b 2112 48
+python3 misc.py 3-11 1920 32
+python3 gond.py A 2112 48
+python3 gond.py B 2112 48
+python3 bed.py 6-3 1920 40
+python3 misc.py 3-9 1920 40
+python3 room.py 2-11 1920 56
+python3 room.py 1-5b 1920 40
+python3 hand.py 3-5b 1920 64
+python3 gond.py A3 1920 48
+python3 deck.py deck 1920 32
+python3 deck.py station 1920 40
+python3 deck.py station 1920 32
+python3 bathh.py 1920 40
+python3 subm.py A 2560 28
+python3 subm.py B 2560 30
+python3 deck.py pipe 1920 32
+python3 rig.py 1920 40
+python3 gond.py C 1920 32
+python3 mech.py 5-4 3840 32
+python3 meal.py 5-2b 1920 48
+python3 meal.py 5-7 1920 56
+python3 mech.py 4-6 1920 40
+python3 meal.py 5-7t 1280 48
+python3 mech.py 4-7 1280 36
+python3 mech.py rot 1920 16
+python3 mech.py 4-5a 1280 36
+python3 bed.py 6-13a 1280 28
+python3 bed.py 6-14 1280 28
+python3 mech.py rot45 1280 14
+python3 tun.py 960 8 0 139
+python3 tun.py 960 8 0 140
+python3 hand2.py 3-5b 1920 64
+python3 meal.py 5-7t 1920 56
+python3 bed.py 6-13a 1920 32
+python3 bed.py 6-14 1920 32
+python3 mech.py 4-7 1920 40
+python3 mech.py rot45 1920 16
+python3 gond.py A3 1920 49

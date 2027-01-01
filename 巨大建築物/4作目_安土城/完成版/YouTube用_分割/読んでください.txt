@@ -1,0 +1,1 @@
+gunzip v.00.gz のあと、cat v.00 v.01 v.02 v.03 v.04 v.05 v.06 > 安土城_YouTube用.mp4 （589MB、16分22秒）

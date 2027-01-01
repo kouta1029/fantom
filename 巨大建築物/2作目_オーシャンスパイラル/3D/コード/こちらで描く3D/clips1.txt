@@ -1,0 +1,7 @@
+c_city.py 1-4a 3-6 2-8b 1-9 2-6a 2-5 7-9b
+c_spiral.py 1-6a 4-8 4-10 5-3 5-9 7-1
+c_city.py 1-5a 7-6
+c_sea.py 0-3a 1-1
+c_sea2.py 1-2 2-8a 2-10 6-10a 7-13a 7-13b 7-13c
+c_bed.py 6-1 6-2
+c_spiral.py 7-1
