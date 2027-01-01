@@ -1,47 +1,47 @@
 # 巨大建築物シリーズ 投稿済み作品の素材（1〜4作目）
 
-2027-01-01に、プロジェクトのフォルダから移した1,718ファイルです。
+2027-01-01に、プロジェクトのフォルダから移した1,718ファイルです。台本、コード、声、動画、サムネイルを、元のフォルダ構成のまま置いています。
 
-- このフォルダ: 台本、コード、字幕、サムネイルなどの軽いファイル
-- リリース [kyodai-kenchiku-assets-2](https://github.com/kouta1029/fantom/releases/tag/kyodai-kenchiku-assets-2): 動画と声を含む全体
-- `一覧_プロジェクトフォルダ.tsv`: 元の場所ごとに、どの添付に入っているかと、照合用のSHA-256
-
-| 作品 | 元のフォルダ |
+| 作品 | フォルダ |
 |---|---|
-| 1作目 宇宙エレベーター | フォルダの直下に置いていたファイル（ここでは「1作目_宇宙エレベーター」） |
+| 1作目 宇宙エレベーター | 1作目_宇宙エレベーター（元はフォルダの直下） |
 | 2作目 オーシャンスパイラル | 2作目_オーシャンスパイラル |
 | 3作目 古代の出雲大社 | 3作目_古代の出雲大社 |
 | 4作目 安土城 | 4作目_安土城 |
 | 1〜3作目のサムネイル案 | 過去3作_サムネイルとタイトル |
 
-## 添付
+`一覧_プロジェクトフォルダ.tsv` に、全ファイルの置き場所と照合用のSHA-256があります。
 
-| 添付名 | 大きさ |
-|---|---|
-| [work1-projectfiles-part01.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work1-projectfiles-part01.zip) | 159MB |
-| [work2-final-1080p.mp4](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work2-final-1080p.mp4) | 504MB |
-| [work2-projectfiles-part01.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work2-projectfiles-part01.zip) | 442MB |
-| [work2-projectfiles-part02.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work2-projectfiles-part02.zip) | 427MB |
-| [work3-final-1080p.mp4](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work3-final-1080p.mp4) | 326MB |
-| [work3-projectfiles-part01.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work3-projectfiles-part01.zip) | 430MB |
-| [work3-projectfiles-part02.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work3-projectfiles-part02.zip) | 92MB |
-| [work4-final-1080p.mp4](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work4-final-1080p.mp4) | 368MB |
-| [work4-projectfiles-part01.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work4-projectfiles-part01.zip) | 380MB |
-| [work4-projectfiles-part02.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work4-projectfiles-part02.zip) | 401MB |
-| [work4-projectfiles-part03.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work4-projectfiles-part03.zip) | 430MB |
-| [work4-projectfiles-part04.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work4-projectfiles-part04.zip) | 393MB |
-| [work4-projectfiles-part05.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/work4-projectfiles-part05.zip) | 283MB |
-| [works1-3-thumbnails-projectfiles-part01.zip](https://github.com/kouta1029/fantom/releases/download/kyodai-kenchiku-assets-2/works1-3-thumbnails-projectfiles-part01.zip) | 32MB |
+## 分割した動画と音声
 
-zipは、どれも同じ場所に展開すると元のフォルダ構成に戻ります。`work2/3/4-final-1080p.mp4` は、それぞれ2作目の軽い版、3作目の完成版、4作目の完成版です。
+GitHubは1ファイル100MBまでなので、次のものは `.part00` から順に分けてあります。
 
-2作目の次の2つは、前のリリース [kyodai-kenchiku-assets](https://github.com/kouta1029/fantom/releases/tag/kyodai-kenchiku-assets) に同じ中身があるので、重ねて置いていません。
+| 元のファイル | 大きさ | 個数 |
+|---|---|---|
+| 2作目_オーシャンスパイラル/深海都市オーシャンスパイラル_仮編集2_確認用720p.mp4 | 145MB | 2 |
+| 2作目_オーシャンスパイラル/深海都市オーシャンスパイラル_仮編集_確認用720p.mp4 | 145MB | 2 |
+| 2作目_オーシャンスパイラル/深海都市オーシャンスパイラル_完成版_1080p_軽い版.mp4 | 504MB | 6 |
+| 3作目_古代の出雲大社/完成版/古代の出雲大社_1080p.mp4 | 326MB | 4 |
+| 4作目_安土城/完成版/安土城_1080p.mp4 | 368MB | 4 |
+| 4作目_安土城/試作/予告編から第4章_720p.mp4 | 113MB | 2 |
+| 4作目_安土城/試作/予告編と第1章_720p.mp4 | 144MB | 2 |
+| 4作目_安土城/試作/全編_720p.mp4 | 197MB | 3 |
+| 4作目_安土城/試作/全編_720p_2版.mp4 | 196MB | 3 |
+| 4作目_安土城/試作/全編の音_仕上げ.wav | 189MB | 2 |
 
-- `完成版_分割/p_000〜p_074`（つなぐと work2-large03.mp4）
+つなぐとき（Mac、Linux）: `cat 名前.part* > 名前`
+
+つなぐとき（Windowsのコマンドプロンプト）: `copy /b 名前.part00+名前.part01+… 名前`
+
+4作目の `YouTube用_分割` は元から分割されています。つなぎ方は同じ場所の `読んでください.txt` にあります。
+
+## 前のリリースにあるもの
+
+2作目の次の2つは、同じ中身が [kyodai-kenchiku-assets](https://github.com/kouta1029/fantom/releases/tag/kyodai-kenchiku-assets) にあるので、ここには置いていません。
+
+- `完成版_分割/p_000〜p_074`（つなぐと work2-large03.mp4 と同じ）
 - `冒頭/深海都市オーシャンスパイラル_冒頭40秒_映画版.mp4`（work2-large02.mp4）
 
-4作目のYouTube用の動画は分割してあります。つなぎ方は `4作目_安土城/完成版/YouTube用_分割/読んでください.txt` にあります。
-
-パソコンから移した1、2作目の作業ファイルは [kyodai-kenchiku ブランチ](https://github.com/kouta1029/fantom/tree/kyodai-kenchiku/巨大建築物) と前のリリースにあります。
+パソコンから移した1、2作目の作業ファイルは、同じリリースと [kyodai-kenchiku ブランチ](https://github.com/kouta1029/fantom/tree/kyodai-kenchiku/巨大建築物) にあります。
 
 音声: VOICEVOX 青山龍星
